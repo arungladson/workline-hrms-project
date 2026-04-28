@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HRMS – Employee Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" />
+  <link rel="stylesheet" href="../common.css" />
+  <link rel="stylesheet" href="css/Dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+  <!-- TOP NAVBAR -->
+  <nav class="hrms-navbar">
+    <div class="navbar-brand-wrap">
+      <div class="brand-logo">
+        <i class="fa-solid fa-building-columns"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">HRMS</span>
+        <span class="brand-sub">Employee Portal</span>
+      </div>
+    </div>
+
+    <div class="navbar-actions">
+      <button class="btn-icon" id="saveBtn" title="Save Progress"><i class="fa-regular fa-floppy-disk"></i></button>
+      <button class="btn-icon" id="themeToggle" title="Toggle Theme"><i class="fa-regular fa-sun"></i></button>
+      <div class="avatar-wrap">
+        <img id="navAvatar" class="nav-avatar" alt="Avatar" style="display:none" />
+        <div class="avatar-placeholder" id="navAvatarPlaceholder"><i class="fa-solid fa-user"></i></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- LAYOUT WRAPPER -->
+  <div class="hrms-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="hrms-sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span>Employee Wizard</span>
+        <button class="sidebar-toggle-btn" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <!-- Steps injected by JS -->
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="hrms-main" id="mainContent">
+
+      <!-- TOAST CONTAINER -->
+      <div class="toast-container" id="toastContainer"></div>
+      <section class="step-section step-section-full active" data-step="0">
+        <div class="welcome-banner-v7 mb-4">
+          <!-- Background Effects -->
+          <div class="v7-mesh"></div>
+          <div class="v7-pattern"></div>
+
+          <div class="row align-items-center g-0 position-relative">
+            <div class="col-md-7 ps-lg-5 ps-4 py-3">
+              <div class="v7-content">
+                <div class="v7-badge">IDENTITY CENTER</div>
+                <h1 class="v7-title">Hello ' <span id="welcomeName">Arun Gladson</span>! <span class="v7-wave">👋</span>
+                </h1>
+                <div class="v7-stats-row">
+                  <div class="v7-stat-chip">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span><strong id="bannerProgressPct">80%</strong> Complete</span>
+                  </div>
+                  <div class="v7-stat-chip alternate">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Progress: High</span>
+                  </div>
+                </div>
+                <button class="v7-cta" onclick="goToNextIncomplete()">
+                  Profile Build <i class="fa-solid fa-arrow-right-long"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col-md-5 d-none d-md-flex pe-lg-5">
+              <div class="v7-visual-wrap">
+                <div class="v7-glow-behind"></div>
+                <img src="../assets/logoicon.png" alt="Welcome Illustration" class="v7-illus-img">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <!-- Occupancy Statistics Card -->
+          <div class="col-md-9">
+            <div class="occupancy-stats-card h-100">
+              <div class="card-header-flex">
+                <h3 class="card-header-title">Onboarding Status Statistics</h3>
+                <div class="dropdown-btn-minimal">
+                  <i class="fa-regular fa-calendar-check"></i>
+                  <span>Daily</span>
+                  <i class="fa-solid fa-chevron-down ms-1" style="font-size: 10px;"></i>
+                </div>
+              </div>
+              <div class="chart-container-bar">
+                <canvas id="occupancyChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="dual-breakout-card h-100">
+              <div class="card-header-flex">
+                <h3 class="card-header-title">Profile Status </h3>
+                <div class="dropdown-btn-minimal">
+                  <i class="fa-regular fa-clock"></i>
+                  <span>Daily</span>
+                  <i class="fa-solid fa-chevron-down ms-1" style="font-size: 10px;"></i>
+                </div>
+              </div>
+              <div class="charts-row">
+
+
+                <!-- Completed Chart -->
+                <div class="chart-wrap">
+                  <div class="chart-container-mini">
+                    <canvas id="completedChart"></canvas>
+                    <div class="chart-center-text">
+                      <span class="center-val" id="completedCenterVal" style="color: #2ecc40;">0%</span>
+                      <span class="center-label">Completed</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+
+        <div class="row g-4">
+          <div class="col-12">
+            <div class="card-section">
+              <h5 class="section-heading"><i class="fa-solid fa-list-check"></i> Module Breakdown</h5>
+              <div id="dashboardChecklist" class="checklist-grid">
+                <!-- Grid items injected by Dashboard.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- NAVIGATION BUTTONS -->
+      <div class="nav-buttons" id="navButtons">
+        <button class="btn-prev" id="prevBtn" onclick="prevStep()" style="display:none">
+          <i class="fa-solid fa-chevron-left me-2"></i>Previous
+        </button>
+        <div class="step-indicator" id="stepIndicator"></div>
+        <button class="btn-next" id="nextBtn" onclick="nextStep()">
+          Next<i class="fa-solid fa-chevron-right ms-2"></i>
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div class="modal-overlay" id="successModal" style="display:none">
+    <div class="success-modal">
+      <div class="success-icon-wrap">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h2>Profile Submitted!</h2>
+      <p>Your employee profile has been successfully submitted and saved.</p>
+      <div class="success-id">Employee ID: <strong id="generatedEmpId">—</strong></div>
+      <button class="btn-primary-hrms mt-4" onclick="resetForm()">
+        <i class="fa-solid fa-rotate-left me-2"></i>Start New Profile
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  <script src="../common.js"></script>
+  <script src="js/Dashboard.js"></script>
+</body>
+
+</html>

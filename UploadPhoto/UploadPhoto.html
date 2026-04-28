@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HRMS – Employee Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" />
+  <link rel="stylesheet" href="../common.css" />
+  <link rel="stylesheet" href="css/UploadPhoto.css" />
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<nav class="hrms-navbar">
+  <div class="navbar-brand-wrap">
+    <div class="brand-logo">
+      <i class="fa-solid fa-building-columns"></i>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">HRMS</span>
+      <span class="brand-sub">Employee Portal</span>
+    </div>
+  </div>
+  
+  <div class="navbar-actions">
+    <button class="btn-icon" id="saveBtn" title="Save Progress"><i class="fa-regular fa-floppy-disk"></i></button>
+    <button class="btn-icon" id="themeToggle" title="Toggle Theme"><i class="fa-regular fa-sun"></i></button>
+    <div class="avatar-wrap">
+      <img id="navAvatar" class="nav-avatar" alt="Avatar" style="display:none"/>
+      <div class="avatar-placeholder" id="navAvatarPlaceholder"><i class="fa-solid fa-user"></i></div>
+    </div>
+  </div>
+</nav>
+
+<!-- LAYOUT WRAPPER -->
+<div class="hrms-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="hrms-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span>Employee Wizard</span>
+      <button class="sidebar-toggle-btn" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <!-- Steps injected by JS -->
+    </nav>
+    <div class="sidebar-footer">
+      <div class="completion-ring" id="completionRing">
+        <svg viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="28" class="ring-bg"/>
+          <circle cx="32" cy="32" r="28" class="ring-fill" id="ringFill" stroke-dasharray="0 176"/>
+        </svg>
+        <span id="completionPct">0%</span>
+      </div>
+      <div class="completion-label">Completion</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="hrms-main" id="mainContent">
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+<section class="step-section active" data-step="3">
+      <div class="step-header">
+        <div class="step-icon-wrap gradient-teal"><i class="fa-solid fa-camera"></i></div>
+        <div>
+          <h1 class="step-title">Profile Photo</h1>
+          <p class="step-subtitle">Upload your employee photo</p>
+        </div>
+        <button class="btn-edit-mode ms-auto" id="editModeBtn" onclick="enablePhotoEditMode()" style="display:none">
+          <i class="fa-solid fa-pen-to-square me-2"></i>Edit
+        </button>
+      </div>
+    <div class="timer-card">
+      <div class="tm-header">
+        <span class="tm-label" id="tm-label">Filling info...</span>
+        <span class="tm-pct" id="tm-pct">0%</span>
+      </div>
+      <div class="tm-track">
+        <div class="tm-fill" id="tm-fill" style="width: 0%;"></div>
+      </div>
+      
+    </div>
+      <div class="card-section">
+        <div class="row g-4 align-items-center">
+          <div class="col-md-6">
+            <div class="drop-zone" id="dropZone">
+              <div class="drop-zone-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+              <div class="drop-zone-text">Drag & Drop your photo here</div>
+              <div class="drop-zone-sub">or</div>
+              <label class="btn-primary-hrms cursor-pointer" for="photoInput">
+                <i class="fa-solid fa-folder-open me-2"></i>Browse File
+              </label>
+              <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(event)" />
+              <div class="drop-zone-hint">PNG, JPG, JPEG • Max 2MB</div>
+            </div>
+          </div>
+          <div class="col-md-6 text-center">
+            <div class="photo-preview-wrap" id="photoPreviewWrap">
+              <img id="photoPreviewImg" alt="Preview" style="display:none"/>
+              <div id="photoPlaceholder" class="photo-placeholder">
+                <i class="fa-solid fa-user fa-4x"></i>
+                <div class="mt-2 small text-muted">No photo selected</div>
+              </div>
+            </div>
+            <button class="btn-danger-hrms mt-3" id="removePhotoBtn" onclick="removePhoto()" style="display:none">
+              <i class="fa-solid fa-trash me-2"></i>Remove Photo
+            </button>
+            <div class="err-msg mt-2" id="err_photo"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- NAVIGATION BUTTONS -->
+    <div class="nav-buttons" id="navButtons">
+      <div class="nav-btn-left">
+        <button class="btn-prev" id="prevBtn" onclick="prevStep()" style="display:none">
+          <i class="fa-solid fa-chevron-left me-2"></i>Previous
+        </button>
+      </div>
+      
+      <div class="step-indicator" id="stepIndicator"></div>
+      
+      <div class="nav-btn-right">
+        <button class="btn-save-next" id="saveNextBtn" onclick="saveNextStep()">
+          Save & Next<i class="fa-solid fa-cloud-arrow-up ms-2"></i>
+        </button>
+        <button class="btn-next" id="nextBtn" onclick="skipNextStep()">
+          Next<i class="fa-solid fa-chevron-right ms-2"></i>
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal" style="display:none">
+  <div class="success-modal">
+    <div class="success-icon-wrap">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+    <h2>Profile Submitted!</h2>
+    <p>Your employee profile has been successfully submitted and saved.</p>
+    <div class="success-id">Employee ID: <strong id="generatedEmpId">—</strong></div>
+    <button class="btn-primary-hrms mt-4" onclick="resetForm()">
+      <i class="fa-solid fa-rotate-left me-2"></i>Start New Profile
+    </button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="../common.js"></script>
+  <script src="js/UploadPhoto.js"></script>
+</body>
+</html>

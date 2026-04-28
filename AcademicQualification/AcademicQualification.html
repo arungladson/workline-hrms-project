@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HRMS – Employee Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" />
+  <link rel="stylesheet" href="../common.css" />
+  <link rel="stylesheet" href="css/AcademicQualification.css" />
+</head>
+
+<body>
+
+  <!-- TOP NAVBAR -->
+  <nav class="hrms-navbar">
+    <div class="navbar-brand-wrap">
+      <div class="brand-logo">
+        <i class="fa-solid fa-building-columns"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">HRMS</span>
+        <span class="brand-sub">Employee Portal</span>
+      </div>
+    </div>
+
+    <div class="navbar-actions">
+      <button class="btn-icon" id="saveBtn" title="Save Progress"><i class="fa-regular fa-floppy-disk"></i></button>
+      <button class="btn-icon" id="themeToggle" title="Toggle Theme"><i class="fa-regular fa-sun"></i></button>
+      <div class="avatar-wrap">
+        <img id="navAvatar" class="nav-avatar" alt="Avatar" style="display:none" />
+        <div class="avatar-placeholder" id="navAvatarPlaceholder"><i class="fa-solid fa-user"></i></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- LAYOUT WRAPPER -->
+  <div class="hrms-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="hrms-sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span>Employee Wizard</span>
+        <button class="sidebar-toggle-btn" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <!-- Steps injected by JS -->
+      </nav>
+      <div class="sidebar-footer">
+        <div class="completion-ring" id="completionRing">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="28" class="ring-bg" />
+            <circle cx="32" cy="32" r="28" class="ring-fill" id="ringFill" stroke-dasharray="0 176" />
+          </svg>
+          <span id="completionPct">0%</span>
+        </div>
+        <div class="completion-label">Completion</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="hrms-main" id="mainContent">
+
+      <!-- TOAST CONTAINER -->
+      <div class="toast-container" id="toastContainer"></div>
+
+      <section class="step-section active" data-step="13">
+        <div class="step-header">
+          <div class="step-icon-wrap gradient-blue"><i class="fa-solid fa-graduation-cap"></i></div>
+          <div>
+            <h1 class="step-title">Academic Qualification</h1>
+            <p class="step-subtitle">Educational background and primary degrees</p>
+          </div>
+          <button class="btn-edit-mode ms-auto" id="editModeBtn" onclick="enableEditMode()" style="display:none">
+            <i class="fa-solid fa-pen-to-square me-2"></i>Edit
+          </button>
+        </div>
+
+        <div class="timer-card">
+          <div class="tm-header">
+            <span class="tm-label" id="tm-label">Filling info...</span>
+            <span class="tm-pct" id="tm-pct">0%</span>
+          </div>
+          <div class="tm-track">
+            <div class="tm-fill" id="tm-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="card-section">
+          <h5 class="section-heading">
+            <span><i class="fa-solid fa-school"></i> Primary Qualification</span>
+            <span class="text-danger small fw-medium ms-auto" style="text-transform: none; letter-spacing: normal;">*
+              mandatory fields</span>
+          </h5>
+
+          <!-- Section 1: Degree & Specialization -->
+          <div class="row g-3 mb-3 section-group">
+            <div class="col-12">
+              <h6 class="group-title text-primary"><i class="fa-solid fa-user-graduate me-2"></i>Degree Details</h6>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label-hrms">Qualification <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="aq_qualification" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-scroll">Choose Degree</option>
+                  <option value="MCA" data-icon="fa-solid fa-laptop-code">MCA</option>
+                  <option value="MBA" data-icon="fa-solid fa-briefcase">MBA</option>
+                  <option value="MSC" data-icon="fa-solid fa-flask">MSC</option>
+                  <option value="MSE" data-icon="fa-solid fa-gears">MSE</option>
+                  <option value="B.E" data-icon="fa-solid fa-microchip">B.E</option>
+                  <option value="B.Tech" data-icon="fa-solid fa-code">B.Tech</option>
+                  <option value="Others" data-icon="fa-solid fa-circle-nodes">Others</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('aq_qualification')"></i>
+              </div>
+              <div class="err-msg" id="err_aq_qualification"></div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label-hrms">Specialization <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="aq_specialization" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-layer-group">Choose Stream</option>
+                  <option value="Networking" data-icon="fa-solid fa-network-wired">Networking</option>
+                  <option value="Project Management" data-icon="fa-solid fa-list-check">Project Management</option>
+                  <option value="Business Analysis" data-icon="fa-solid fa-magnifying-glass-chart">Business Analysis
+                  </option>
+                  <option value="Digital Marketing" data-icon="fa-solid fa-bullhorn">Digital Marketing</option>
+                  <option value="Human Resources" data-icon="fa-solid fa-users-gear">Human Resources</option>
+                  <option value="Finance & Accounting" data-icon="fa-solid fa-file-invoice-dollar">Finance & Accounting
+                  </option>
+                  <option value="Sales & Marketing" data-icon="fa-solid fa-handshake">Sales & Marketing</option>
+                  <option value="Operations" data-icon="fa-solid fa-truck-fast">Operations</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('aq_specialization')"></i>
+              </div>
+              <div class="err-msg" id="err_aq_specialization"></div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label-hrms">Year of Passing <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="aq_passingYear" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-calendar-days">Choose Year</option>
+                  <!-- Generated by JS -->
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('aq_passingYear')"></i>
+              </div>
+              <div class="err-msg" id="err_aq_passingYear"></div>
+            </div>
+          </div>
+
+          <!-- Section 2: University & Institute -->
+          <div class="row g-3 mb-3 section-group">
+            <div class="col-12">
+              <h6 class="group-title text-success"><i class="fa-solid fa-building-columns me-2"></i>Institutional
+                Information</h6>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">University <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="aq_university" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-university">Choose University</option>
+                  <option value="Ms University" data-icon="fa-solid fa-building-columns">Ms University</option>
+                  <option value="Anna University" data-icon="fa-solid fa-building-columns">Anna University</option>
+                  <option value="Others" data-icon="fa-solid fa-circle-dot">Others</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('aq_university')"></i>
+              </div>
+              <div class="err-msg" id="err_aq_university"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Institute <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="aq_institute" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-school">Choose Institute</option>
+                  <option value="Xavier College" data-icon="fa-solid fa-school-flag">Xavier College</option>
+                  <option value="St johns College" data-icon="fa-solid fa-school-flag">St johns College</option>
+                  <option value="Hindusthan College" data-icon="fa-solid fa-school-flag">Hindusthan College</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('aq_institute')"></i>
+              </div>
+              <div class="err-msg" id="err_aq_institute"></div>
+            </div>
+
+            <div class="col-md-12">
+              <label class="form-label-hrms">Location Of Institute <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-location-dot field-icon"></i>
+                <input type="text" class="form-control-hrms" id="aq_location" placeholder="City, State, Country"
+                  data-validate="required" maxlength="500" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('aq_location')"></i>
+              </div>
+              <div class="err-msg" id="err_aq_location"></div>
+            </div>
+          </div>
+
+          <!-- Section 3: Professional Info -->
+          <div class="row g-3 section-group">
+            <div class="col-12">
+              <h6 class="group-title text-warning"><i class="fa-solid fa-id-card me-2"></i>Professional Identification
+              </h6>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label-hrms">Medium Of Instruction <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="aq_medium" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-language">Choose Medium</option>
+                  <option value="English" data-icon="fa-solid fa-font">English</option>
+                  <option value="Tamil" data-icon="fa-solid fa-earth-asia">Tamil</option>
+                  <option value="Hindi" data-icon="fa-solid fa-earth-asia">Hindi</option>
+                  <option value="Malayalam" data-icon="fa-solid fa-earth-asia">Malayalam</option>
+                  <option value="Kannada" data-icon="fa-solid fa-earth-asia">Kannada</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('aq_medium')"></i>
+              </div>
+              <div class="err-msg" id="err_aq_medium"></div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label-hrms">Course Type <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="aq_courseType" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-book-open">Choose Mode</option>
+                  <option value="Full Time" data-icon="fa-solid fa-clock">Full Time</option>
+                  <option value="Part Time" data-icon="fa-solid fa-clock-rotate-left">Part Time</option>
+                  <option value="Correspondence" data-icon="fa-solid fa-envelope-open-text">Correspondence</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('aq_courseType')"></i>
+              </div>
+              <div class="err-msg" id="err_aq_courseType"></div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label-hrms">Course Appraisal <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="aq_appraisal" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-star-half-stroke">Choose Appraisal</option>
+                  <option value="Excellent" data-icon="fa-solid fa-face-laugh-beam">Excellent</option>
+                  <option value="Very Good" data-icon="fa-solid fa-face-smile-wink">Very Good</option>
+                  <option value="Good" data-icon="fa-solid fa-face-smile">Good</option>
+                  <option value="Average" data-icon="fa-solid fa-face-meh">Average</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('aq_appraisal')"></i>
+              </div>
+              <div class="err-msg" id="err_aq_appraisal"></div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label-hrms">Roll No <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-hashtag field-icon"></i>
+                <input type="text" class="form-control-hrms" id="aq_rollNo" placeholder="Enter Roll NO"
+                  data-validate="required" maxlength="20"
+                  oninput="this.value = this.value.replace(/[^0-9A-Za-z]/g, '')" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('aq_rollNo')"></i>
+              </div>
+              <div class="err-msg" id="err_aq_rollNo"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- NAVIGATION BUTTONS -->
+      <div class="nav-buttons" id="navButtons">
+        <div class="nav-btn-left">
+          <button class="btn-prev" id="prevBtn" onclick="prevStep()" style="display:none">
+            <i class="fa-solid fa-chevron-left me-2"></i>Previous
+          </button>
+        </div>
+
+        <div class="step-indicator" id="stepIndicator"></div>
+
+        <div class="nav-btn-right">
+          <button class="btn-save-next" id="saveNextBtn" onclick="saveNextStep()">
+            Save & Next<i class="fa-solid fa-cloud-arrow-up ms-2"></i>
+          </button>
+          <button class="btn-next" id="nextBtn" onclick="skipNextStep()">
+            Next<i class="fa-solid fa-chevron-right ms-2"></i>
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div class="modal-overlay" id="successModal" style="display:none">
+    <div class="success-modal">
+      <div class="success-icon-wrap">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h2>Profile Submitted!</h2>
+      <p>Your employee profile has been successfully submitted and saved.</p>
+      <div class="success-id">Employee ID: <strong id="generatedEmpId">—</strong></div>
+      <button class="btn-primary-hrms mt-4" onclick="resetForm()">
+        <i class="fa-solid fa-rotate-left me-2"></i>Start New Profile
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  <script src="../common.js"></script>
+  <script>
+    /**
+     * Universal Select-to-Custom-Dropdown Converter
+     * Ported from BankInfo standard for high-end icon-based selections.
+     */
+    window.hrms = window.hrms || {};
+
+    window.hrms.refreshCustomSelects = function () {
+      const selects = document.querySelectorAll('select.form-control-hrms');
+
+      selects.forEach(select => {
+        let wrapper = select.closest('.custom-dropdown-wrap');
+
+        if (!wrapper) {
+          wrapper = document.createElement('div');
+          wrapper.className = 'custom-dropdown-wrap';
+          select.parentNode.insertBefore(wrapper, select);
+          wrapper.appendChild(select);
+
+          const display = document.createElement('div');
+          display.className = 'dropdown-display-visual';
+          wrapper.appendChild(display);
+
+          const menu = document.createElement('div');
+          menu.className = 'dropdown-menu-list';
+          wrapper.appendChild(menu);
+
+          display.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.querySelectorAll('.custom-dropdown-wrap').forEach(w => {
+              if (w !== wrapper) w.classList.remove('active');
+            });
+            wrapper.classList.toggle('active');
+          });
+        }
+
+        const display = wrapper.querySelector('.dropdown-display-visual');
+        const menu = wrapper.querySelector('.dropdown-menu-list');
+
+        menu.innerHTML = '';
+        Array.from(select.options).forEach((opt, idx) => {
+          const icon = opt.getAttribute('data-icon') || 'fa-solid fa-circle-dot';
+          const item = document.createElement('div');
+          item.className = 'dropdown-item-visual';
+          if (idx === select.selectedIndex) item.classList.add('selected');
+          item.innerHTML = `<i class="${icon}"></i> <span>${opt.text}</span>`;
+
+          item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            select.selectedIndex = idx;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            select.dispatchEvent(new Event('input', { bubbles: true }));
+            syncDisplay();
+            wrapper.classList.remove('active');
+          });
+          menu.appendChild(item);
+        });
+
+        function syncDisplay() {
+          const opt = select.options[select.selectedIndex];
+          if (opt) {
+            const icon = opt.getAttribute('data-icon') || '';
+            display.innerHTML = `<i class="${icon}" style="margin-right:8px; font-size:0.85rem"></i> <span>${opt.text}</span> <i class="fa-solid fa-chevron-down chevron-custom"></i>`;
+
+            if (select.value) wrapper.closest('.input-hrms-wrapper').classList.add('has-data');
+            else wrapper.closest('.input-hrms-wrapper').classList.remove('has-data');
+          }
+
+          Array.from(menu.children).forEach((child, i) => {
+            child.classList.toggle('selected', i === select.selectedIndex);
+          });
+        }
+
+        select.onchange = syncDisplay;
+        syncDisplay();
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', hrms.refreshCustomSelects);
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.custom-dropdown-wrap').forEach(w => w.classList.remove('active'));
+    });
+  </script>
+  <script src="js/AcademicQualification.js"></script>
+</body>
+
+</html>

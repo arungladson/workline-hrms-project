@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HRMS – Employee Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" />
+  <link rel="stylesheet" href="../common.css" />
+  <link rel="stylesheet" href="css/FamilyInfo.css" />
+</head>
+
+<body>
+
+  <!-- TOP NAVBAR -->
+  <nav class="hrms-navbar">
+    <div class="navbar-brand-wrap">
+      <div class="brand-logo">
+        <i class="fa-solid fa-building-columns"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">HRMS</span>
+        <span class="brand-sub">Employee Portal</span>
+      </div>
+    </div>
+
+    <div class="navbar-actions">
+      <button class="btn-icon" id="saveBtn" title="Save Progress"><i class="fa-regular fa-floppy-disk"></i></button>
+      <button class="btn-icon" id="themeToggle" title="Toggle Theme"><i class="fa-regular fa-sun"></i></button>
+      <div class="avatar-wrap">
+        <img id="navAvatar" class="nav-avatar" alt="Avatar" style="display:none" />
+        <div class="avatar-placeholder" id="navAvatarPlaceholder"><i class="fa-solid fa-user"></i></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- LAYOUT WRAPPER -->
+  <div class="hrms-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="hrms-sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span>Employee Wizard</span>
+        <button class="sidebar-toggle-btn" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <!-- Steps injected by JS -->
+      </nav>
+      <div class="sidebar-footer">
+        <div class="completion-ring" id="completionRing">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="28" class="ring-bg" />
+            <circle cx="32" cy="32" r="28" class="ring-fill" id="ringFill" stroke-dasharray="0 176" />
+          </svg>
+          <span id="completionPct">0%</span>
+        </div>
+        <div class="completion-label">Completion</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="hrms-main" id="mainContent">
+
+      <!-- TOAST CONTAINER -->
+      <div class="toast-container" id="toastContainer"></div>
+
+      <section class="step-section active" data-step="12">
+        <div class="step-header">
+          <div class="step-icon-wrap gradient-rose"><i class="fa-solid fa-users"></i></div>
+          <div>
+            <h1 class="step-title">Family Information</h1>
+            <p class="step-subtitle">Details of immediate family members</p>
+          </div>
+          <button class="btn-edit-mode ms-auto" id="editModeBtn" onclick="enableEditMode()" style="display:none">
+            <i class="fa-solid fa-pen-to-square me-2"></i>Edit
+          </button>
+        </div>
+
+        <div class="timer-card">
+          <div class="tm-header">
+            <span class="tm-label" id="tm-label">Filling info...</span>
+            <span class="tm-pct" id="tm-pct">0%</span>
+          </div>
+          <div class="tm-track">
+            <div class="tm-fill" id="tm-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="card-section">
+          <h5 class="section-heading">
+            <span><i class="fa-solid fa-users"></i> Primary Family Info</span>
+            <span class="text-danger small fw-medium ms-auto" style="text-transform: none; letter-spacing: normal;">*
+              mandatory fields</span>
+          </h5>
+
+          <!-- Section 1: Identity & Relationship -->
+          <div class="row g-3 mb-3 section-group">
+            <div class="col-12">
+              <h6 class="group-title text-primary"><i class="fa-solid fa-id-card me-2"></i>Identity & Relationship</h6>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Member Full Name <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-user field-icon"></i>
+                <input type="text" class="form-control-hrms" id="fam_name" placeholder="Enter Full Name"
+                  data-validate="required|alpha" maxlength="50" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('fam_name')"></i>
+              </div>
+              <div class="err-msg" id="err_fam_name"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Known As <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-signature field-icon"></i>
+                <input type="text" class="form-control-hrms" id="fam_knownAs" placeholder="Nick name or alias"
+                  data-validate="required" maxlength="30" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('fam_knownAs')"></i>
+              </div>
+              <div class="err-msg" id="err_fam_knownAs"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Relationship <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="fam_rel" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-people-arrows">Choose Relationship</option>
+                  <option value="Father" data-icon="fa-solid fa-user-tie">Father</option>
+                  <option value="Mother" data-icon="fa-solid fa-user-nurse">Mother</option>
+                  <option value="Spouse" data-icon="fa-solid fa-venus-mars">Spouse</option>
+                  <option value="Son" data-icon="fa-solid fa-child">Son</option>
+                  <option value="Daughter" data-icon="fa-solid fa-child-dress">Daughter</option>
+                  <option value="Brother" data-icon="fa-solid fa-user-group">Brother</option>
+                  <option value="Sister" data-icon="fa-solid fa-user-group">Sister</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('fam_rel')"></i>
+              </div>
+              <div class="err-msg" id="err_fam_rel"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Gender <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="fam_gender" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-venus-mars">Choose Gender</option>
+                  <option value="Male" data-icon="fa-solid fa-mars">Male</option>
+                  <option value="Female" data-icon="fa-solid fa-venus">Female</option>
+                  <option value="Other" data-icon="fa-solid fa-genderless">Other</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('fam_gender')"></i>
+              </div>
+              <div class="err-msg" id="err_fam_gender"></div>
+            </div>
+          </div>
+
+          <!-- Section 2: Contact & Financials -->
+          <div class="row g-3 mb-3 section-group">
+            <div class="col-12">
+              <h6 class="group-title text-success"><i class="fa-solid fa-briefcase-medical me-2"></i>Contact &
+                Financials</h6>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label-hrms">Date of Birth <span class="req">*</span></label>
+              <div class="dob-picker-anchor" id="famDobAnchor">
+                <div class="input-hrms-wrapper premium-box dob-trigger" id="famDobTrigger"
+                  onclick="toggleCalendar(event, 'famDobAnchor')">
+                  <i class="fa-solid fa-calendar-days field-icon"></i>
+                  <span class="form-control-hrms dob-display" id="fam_dob_display">Select date</span>
+                  <svg viewBox="0 0 24 24" width="24px" height="24px" fill="currentColor" focusable="false"
+                    class="dob-chevron mat-datepicker-toggle-default-icon ng-star-inserted" id="famDobChevron">
+                    <path
+                      d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z">
+                    </path>
+                  </svg>
+                  <i class="fa-solid fa-circle-xmark clear-icon" id="fam_dob_clear"
+                    onclick="clearSelectedDate(event, 'fam_dob')"></i>
+                </div>
+                <input type="hidden" id="fam_dob" data-validate="required" value="" />
+
+                <!-- Calendar Popup -->
+                <div class="dob-calendar-popup">
+                  <div class="dob-cal-header">
+                    <button class="dob-cal-nav" onclick="navigateMonth(event, -1, 'famDobAnchor')">
+                      <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="dob-cal-month-btn" onclick="toggleYearView(event, 'famDobAnchor')">Month
+                      Year</button>
+                    <button class="dob-cal-nav" onclick="navigateMonth(event, 1, 'famDobAnchor')">
+                      <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                  </div>
+                  <div class="dob-year-grid" style="display:none"></div>
+                  <div class="dob-cal-body">
+                    <table class="dob-cal-table" role="presentation">
+                      <thead class="dob-cal-thead">
+                        <tr>
+                          <th>S</th>
+                          <th>M</th>
+                          <th>T</th>
+                          <th>W</th>
+                          <th>T</th>
+                          <th>F</th>
+                          <th>S</th>
+                        </tr>
+                      </thead>
+                      <tbody class="cal-grid" role="grid"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="err-msg" id="err_fam_dob"></div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label-hrms">Phone Number</label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-phone field-icon"></i>
+                <input type="tel" class="form-control-hrms" id="fam_phone" placeholder="Enter Phone No"
+                  maxlength="15" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('fam_phone')"></i>
+              </div>
+              <div class="err-msg" id="err_fam_phone"></div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label-hrms">Annual Income</label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-indian-rupee-sign field-icon"></i>
+                <input type="text" class="form-control-hrms" id="fam_annualIncome" placeholder="e.g. 5,00,000"
+                  maxlength="30" oninput="this.value = this.value.replace(/[^0-9,]/g, '')" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('fam_annualIncome')"></i>
+              </div>
+              <div class="err-msg" id="err_fam_annualIncome"></div>
+            </div>
+          </div>
+
+          <!-- Section 3: Nominee Status -->
+          <div class="row g-3 mb-3 section-group">
+            <div class="col-12">
+              <h6 class="group-title text-warning"><i class="fa-solid fa-shield-halved me-2"></i>Nomination Details</h6>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label-hrms">Nominee For PF</label>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn active" data-target="fam_nomineePF" data-val="No">No</button>
+                <button type="button" class="toggle-btn" data-target="fam_nomineePF" data-val="Yes">Yes</button>
+              </div>
+              <input type="hidden" id="fam_nomineePF" value="No" />
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label-hrms">PF Share %</label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-percent field-icon"></i>
+                <input type="text" class="form-control-hrms" id="fam_pfSharePct" placeholder="e.g. 50" maxlength="5"
+                  oninput="this.value = this.value.replace(/[^0-9.]/g, '')" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('fam_pfSharePct')"></i>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label-hrms">Medical Nominee</label>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn active" data-target="fam_nomineeMedical"
+                  data-val="No">No</button>
+                <button type="button" class="toggle-btn" data-target="fam_nomineeMedical" data-val="Yes">Yes</button>
+              </div>
+              <input type="hidden" id="fam_nomineeMedical" value="No" />
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label-hrms">Nominee For Gratuity</label>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn active" data-target="fam_nomineeGratuity"
+                  data-val="No">No</button>
+                <button type="button" class="toggle-btn" data-target="fam_nomineeGratuity" data-val="Yes">Yes</button>
+              </div>
+              <input type="hidden" id="fam_nomineeGratuity" value="No" />
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label-hrms">Gratuity Share %</label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-percent field-icon"></i>
+                <input type="text" class="form-control-hrms" id="fam_guaranteeSharePct" placeholder="e.g. 100"
+                  maxlength="5" oninput="this.value = this.value.replace(/[^0-9.]/g, '')" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('fam_guaranteeSharePct')"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4: Resident Address -->
+          <div class="row g-3 section-group">
+            <div class="col-12">
+              <h6 class="group-title text-info"><i class="fa-solid fa-location-dot me-2"></i>Contact Address</h6>
+            </div>
+            <div class="col-12">
+              <label class="form-label-hrms">Full Address <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box" style="align-items: flex-start; padding-top: 8px;">
+                <i class="fa-solid fa-map-location-dot field-icon" style="margin-top: 4px;"></i>
+                <textarea class="form-control-hrms" id="fam_address" placeholder="Enter Current Residence Details"
+                  data-validate="required" maxlength="500" style="height: 80px;"></textarea>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('fam_address')"
+                  style="top: 20px;"></i>
+              </div>
+              <div class="err-msg" id="err_fam_address"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- NAVIGATION BUTTONS -->
+      <div class="nav-buttons" id="navButtons">
+        <div class="nav-btn-left">
+          <button class="btn-prev" id="prevBtn" onclick="prevStep()" style="display:none">
+            <i class="fa-solid fa-chevron-left me-2"></i>Previous
+          </button>
+        </div>
+
+        <div class="step-indicator" id="stepIndicator"></div>
+
+        <div class="nav-btn-right">
+          <button class="btn-save-next" id="saveNextBtn" onclick="saveNextStep()">
+            Save & Next<i class="fa-solid fa-cloud-arrow-up ms-2"></i>
+          </button>
+          <button class="btn-next" id="nextBtn" onclick="skipNextStep()">
+            Next<i class="fa-solid fa-chevron-right ms-2"></i>
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div class="modal-overlay" id="successModal" style="display:none">
+    <div class="success-modal">
+      <div class="success-icon-wrap">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h2>Profile Submitted!</h2>
+      <p>Your employee profile has been successfully submitted and saved.</p>
+      <div class="success-id">Employee ID: <strong id="generatedEmpId">—</strong></div>
+      <button class="btn-primary-hrms mt-4" onclick="resetForm()">
+        <i class="fa-solid fa-rotate-left me-2"></i>Start New Profile
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  <script src="../common.js"></script>
+  <script>
+    /**
+     * Universal Select-to-Custom-Dropdown Converter
+     * Ported from BankInfo standard for high-end icon-based selections.
+     */
+    window.hrms = window.hrms || {};
+
+    window.hrms.refreshCustomSelects = function () {
+      const selects = document.querySelectorAll('select.form-control-hrms');
+
+      selects.forEach(select => {
+        let wrapper = select.closest('.custom-dropdown-wrap');
+
+        if (!wrapper) {
+          wrapper = document.createElement('div');
+          wrapper.className = 'custom-dropdown-wrap';
+          select.parentNode.insertBefore(wrapper, select);
+          wrapper.appendChild(select);
+
+          const display = document.createElement('div');
+          display.className = 'dropdown-display-visual';
+          wrapper.appendChild(display);
+
+          const menu = document.createElement('div');
+          menu.className = 'dropdown-menu-list';
+          wrapper.appendChild(menu);
+
+          display.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.querySelectorAll('.custom-dropdown-wrap').forEach(w => {
+              if (w !== wrapper) w.classList.remove('active');
+            });
+            wrapper.classList.toggle('active');
+          });
+        }
+
+        const display = wrapper.querySelector('.dropdown-display-visual');
+        const menu = wrapper.querySelector('.dropdown-menu-list');
+
+        menu.innerHTML = '';
+        Array.from(select.options).forEach((opt, idx) => {
+          const icon = opt.getAttribute('data-icon') || 'fa-solid fa-circle-dot';
+          const item = document.createElement('div');
+          item.className = 'dropdown-item-visual';
+          if (idx === select.selectedIndex) item.classList.add('selected');
+          item.innerHTML = `<i class="${icon}"></i> <span>${opt.text}</span>`;
+
+          item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            select.selectedIndex = idx;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            select.dispatchEvent(new Event('input', { bubbles: true }));
+            syncDisplay();
+            wrapper.classList.remove('active');
+          });
+          menu.appendChild(item);
+        });
+
+        function syncDisplay() {
+          const opt = select.options[select.selectedIndex];
+          if (opt) {
+            const icon = opt.getAttribute('data-icon') || '';
+            display.innerHTML = `<i class="${icon}" style="margin-right:8px; font-size:0.85rem"></i> <span>${opt.text}</span> <i class="fa-solid fa-chevron-down chevron-custom"></i>`;
+
+            if (select.value) wrapper.closest('.input-hrms-wrapper').classList.add('has-data');
+            else wrapper.closest('.input-hrms-wrapper').classList.remove('has-data');
+          }
+
+          Array.from(menu.children).forEach((child, i) => {
+            child.classList.toggle('selected', i === select.selectedIndex);
+          });
+        }
+
+        select.onchange = syncDisplay;
+        syncDisplay();
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', hrms.refreshCustomSelects);
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.custom-dropdown-wrap').forEach(w => w.classList.remove('active'));
+    });
+  </script>
+  <script src="js/FamilyInfo.js"></script>
+</body>
+
+</html>

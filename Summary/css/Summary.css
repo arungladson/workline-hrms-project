@@ -1,0 +1,233 @@
+/* 
+   HRMS Summary Module — Premium Profile Page Transformation
+   Standardized based on high-fidelity educational portal design.
+*/
+
+:root {
+    --profile-bg: #dcdcdc2e;
+    --white: #ffffff;
+    --steelblue: #4682b4;
+    --gray-text: #808080;
+    --black-text: #000000;
+    --red-alert: #ff0000;
+    --shadow-soft: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    --primary-indigo: #4f46e5;
+}
+
+#summaryDashboard {
+    background-color: var(--profile-bg) !important;
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    min-height: calc(100vh - 64px);
+    width: calc(100% - 3rem) !important;
+    margin: 0 1.5rem !important;
+    padding: 2rem !important;
+    border-radius: 24px;
+}
+
+/* Expansion to cover hrms-main padding */
+.step-section-summary {
+    margin: -2rem !important;
+    padding: 0 !important;
+    overflow-x: hidden;
+    display: block;
+    max-width: none !important;
+    width: calc(100% + 4rem) !important;
+}
+
+@media (max-width: 991px) {
+    .step-section-summary {
+        margin: -1rem !important;
+        width: calc(100% + 2rem) !important;
+    }
+    #summaryDashboard {
+        width: calc(100% - 1.5rem) !important;
+        margin: 0 0.75rem !important;
+        padding: 1rem !important;
+    }
+}
+
+@media (max-width: 575px) {
+    .step-section-summary {
+        margin: -0.75rem !important;
+        width: calc(100% + 1.5rem) !important;
+    }
+    #summaryDashboard {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0.75rem !important;
+        border-radius: 0;
+    }
+}
+
+/* Header Section */
+.profile-header-standard {
+    background: var(--white);
+    transition: all 0.3s ease;
+}
+
+.profile-header-standard:hover {
+    box-shadow: 0 8px 30px rgba(0,0,0,0.05) !important;
+}
+
+.studName {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.className {
+    color: var(--black-text);
+    font-weight: 500;
+    font-size: 0.85rem;
+}
+
+/* Metrics Boxes */
+.metric-box {
+    height: 90px;
+    background: var(--white);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+
+.metric-box:hover {
+    transform: translateY(-3px);
+}
+
+.metric-label {
+    color: var(--gray-text);
+    font-size: 0.8rem;
+    margin-bottom: 2px;
+}
+
+.metric-value {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--black-text);
+}
+
+/* Info Cards */
+.card-header-visual {
+    padding: 1.25rem 1.5rem;
+    font-weight: 700;
+    color: var(--steelblue);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.subTitle {
+    font-weight: 500;
+    color: #1e293b;
+    font-size: 0.95rem;
+    word-break: break-all;
+}
+
+.text-gray {
+    color: var(--gray-text);
+}
+
+.info-field-row {
+    margin-bottom: 1.25rem;
+}
+
+.info-field-label {
+    color: #94a3b8;
+    font-size: 0.8rem;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+/* Material Inspired Dividers */
+hr {
+    margin: 0;
+    opacity: 0.1;
+    border-top: 1px solid #000;
+}
+
+/* Accordion / Expansion Panels */
+.accordion-item {
+    border: none !important;
+    background: var(--white);
+    margin-bottom: 1rem;
+    border-radius: 8px !important;
+}
+
+.accordion-button {
+    background-color: var(--white) !important;
+    color: var(--steelblue) !important;
+    font-weight: 600 !important;
+    padding: 1.15rem 1.5rem !important;
+    box-shadow: none !important;
+    border-radius: 8px !important;
+}
+
+.accordion-button:not(.collapsed) {
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    background: #f8fafc !important;
+}
+
+.accordion-button i {
+    font-size: 1.1rem;
+    opacity: 0.8;
+}
+
+.panelTitle {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.accordion-button::after {
+    filter: grayscale(1) opacity(0.5);
+}
+
+/* Matrix Adaptations for new design */
+.summary-info-matrix-profile {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+.profile-info-item {
+    padding-bottom: 5px;
+}
+
+/* Metric Box Depth */
+.metric-box-inner {
+    transition: all 0.3s ease;
+}
+
+.metric-box-inner:hover {
+    background: #f8fafc !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991px) {
+    .summary-info-matrix-profile {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Submit Block */
+.btn-lg-hrms {
+    padding: 14px 40px;
+    border-radius: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+}
+
+.btn-lg-hrms:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);
+}
+
+.text-hint {
+    color: #cbd5e1;
+    font-weight: 400;
+    font-style: italic;
+}

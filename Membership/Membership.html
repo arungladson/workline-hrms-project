@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HRMS – Employee Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" />
+  <link rel="stylesheet" href="../common.css" />
+  <link rel="stylesheet" href="css/Membership.css" />
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<nav class="hrms-navbar">
+  <div class="navbar-brand-wrap">
+    <div class="brand-logo">
+      <i class="fa-solid fa-building-columns"></i>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">HRMS</span>
+      <span class="brand-sub">Employee Portal</span>
+    </div>
+  </div>
+  
+  <div class="navbar-actions">
+    <button class="btn-icon" id="saveBtn" title="Save Progress"><i class="fa-regular fa-floppy-disk"></i></button>
+    <button class="btn-icon" id="themeToggle" title="Toggle Theme"><i class="fa-regular fa-sun"></i></button>
+    <div class="avatar-wrap">
+      <img id="navAvatar" class="nav-avatar" alt="Avatar" style="display:none"/>
+      <div class="avatar-placeholder" id="navAvatarPlaceholder"><i class="fa-solid fa-user"></i></div>
+    </div>
+  </div>
+</nav>
+
+<!-- LAYOUT WRAPPER -->
+<div class="hrms-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="hrms-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span>Employee Wizard</span>
+      <button class="sidebar-toggle-btn" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <!-- Steps injected by JS -->
+    </nav>
+    <div class="sidebar-footer">
+      <div class="completion-ring" id="completionRing">
+        <svg viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="28" class="ring-bg"/>
+          <circle cx="32" cy="32" r="28" class="ring-fill" id="ringFill" stroke-dasharray="0 176"/>
+        </svg>
+        <span id="completionPct">0%</span>
+      </div>
+      <div class="completion-label">Completion</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="hrms-main" id="mainContent">
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <section class="step-section active" data-step="9">
+      <div class="step-header">
+        <div class="step-icon-wrap gradient-violet"><i class="fa-solid fa-id-badge"></i></div>
+        <div>
+          <h1 class="step-title">Memberships</h1>
+          <p class="step-subtitle">Professional organization and institutional memberships</p>
+        </div>
+        <button class="btn-edit-mode ms-auto" id="editModeBtn" onclick="enableEditMode()" style="display:none">
+          <i class="fa-solid fa-pen-to-square me-2"></i>Edit
+        </button>
+      </div>
+
+      <div class="timer-card">
+        <div class="tm-header">
+          <span class="tm-label" id="tm-label">Filling info...</span>
+          <span class="tm-pct" id="tm-pct">0%</span>
+        </div>
+        <div class="tm-track">
+          <div class="tm-fill" id="tm-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="card-section">
+        <h5 class="section-heading">
+          <span><i class="fa-solid fa-certificate"></i> Professional Memberships</span>
+          <span class="text-danger small fw-medium ms-auto" style="text-transform: none; letter-spacing: normal;">* mandatory fields</span>
+        </h5>
+
+        <!-- Section 1: Membership Selection -->
+        <div class="row g-3 mb-3 section-group">
+          <div class="col-12"><h6 class="group-title text-primary"><i class="fa-solid fa-toggle-on me-2"></i>Status Selection</h6></div>
+          <div class="col-md-12">
+            <label class="form-label-hrms">Do you have a Membership? <span class="req">*</span></label>
+            <div class="toggle-group">
+              <button type="button" class="toggle-btn" data-target="membership_has" data-val="No" onclick="toggleMembership('No')">No</button>
+              <button type="button" class="toggle-btn active" data-target="membership_has" data-val="Yes" onclick="toggleMembership('Yes')">Yes</button>
+            </div>
+            <input type="hidden" id="membership_has" value="Yes" data-validate="required" />
+            <div class="err-msg" id="err_membership_has"></div>
+          </div>
+        </div>
+
+        <!-- Section 2: Membership Details -->
+        <div id="membersDetailsSection" style="display: none;">
+          <div class="row g-3 mb-3 section-group">
+            <div class="col-12"><h6 class="group-title text-success"><i class="fa-solid fa-building-user me-2"></i>Organization Information</h6></div>
+            
+            <div class="col-md-6">
+              <label class="form-label-hrms">Membership Name <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-signature field-icon"></i>
+                <input type="text" class="form-control-hrms" id="mem_name" placeholder="Name of organization" data-validate="required" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('mem_name')"></i>
+              </div>
+              <div class="err-msg" id="err_mem_name"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Membership Category <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="mem_category" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-layer-group">Choose Category</option>
+                  <option value="Professional" data-icon="fa-solid fa-user-tie">Professional</option>
+                  <option value="Industry" data-icon="fa-solid fa-industry">Industry</option>
+                  <option value="Academic" data-icon="fa-solid fa-graduation-cap">Academic</option>
+                  <option value="Trade Union" data-icon="fa-solid fa-people-group">Trade Union</option>
+                  <option value="Other" data-icon="fa-solid fa-asterisk">Other</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('mem_category')"></i>
+              </div>
+              <div class="err-msg" id="err_mem_category"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Membership Number <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-hashtag field-icon"></i>
+                <input type="text" class="form-control-hrms" id="mem_number" placeholder="ID or Registration No" data-validate="required" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('mem_number')"></i>
+              </div>
+              <div class="err-msg" id="err_mem_number"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Sub Category <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="mem_subcategory" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-tags">Choose Sub Category</option>
+                  <option value="Full Member" data-icon="fa-solid fa-user-check">Full Member</option>
+                  <option value="Associate" data-icon="fa-solid fa-user-tag">Associate</option>
+                  <option value="Fellow" data-icon="fa-solid fa-medal">Fellow</option>
+                  <option value="Student" data-icon="fa-solid fa-user-graduate">Student</option>
+                  <option value="Honorary" data-icon="fa-solid fa-award">Honorary</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('mem_subcategory')"></i>
+              </div>
+              <div class="err-msg" id="err_mem_subcategory"></div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3 section-group">
+            <div class="col-12"><h6 class="group-title text-warning"><i class="fa-solid fa-calendar-check me-2"></i>Tenure & Professional Status</h6></div>
+            
+            <div class="col-md-6">
+              <label class="form-label-hrms">Professional Status <span class="req">*</span></label>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn" data-target="mem_status" data-val="Active" onclick="toggleMemStatus('Active')">Active</button>
+                <button type="button" class="toggle-btn" data-target="mem_status" data-val="Inactive" onclick="toggleMemStatus('Inactive')">Inactive</button>
+              </div>
+              <input type="hidden" id="mem_status" value="" data-validate="required" />
+              <div class="err-msg" id="err_mem_status"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Active From <span class="req">*</span></label>
+              <div class="dob-picker-anchor" id="memActiveFromAnchor">
+                <div class="input-hrms-wrapper premium-box dob-trigger" id="memActiveFromTrigger" onclick="toggleCalendar(event, 'memActiveFromAnchor')">
+                  <i class="fa-solid fa-calendar-day field-icon"></i>
+                  <span class="form-control-hrms dob-display" id="mem_from_display">Select date</span>
+                  <svg viewBox="0 0 24 24" width="24px" height="24px" fill="currentColor" focusable="false" class="dob-chevron mat-datepicker-toggle-default-icon ng-star-inserted" id="memActiveFromChevron"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"></path></svg>
+                  <i class="fa-solid fa-circle-xmark clear-icon" id="mem_from_clear" onclick="clearSelectedDate(event, 'mem_from')"></i>
+                </div>
+                <input type="hidden" id="mem_from" data-validate="required" value="" />
+                
+                <!-- Calendar Popup -->
+                <div class="dob-calendar-popup">
+                  <div class="dob-cal-header">
+                    <button class="dob-cal-nav" onclick="navigateMonth(event, -1, 'memActiveFromAnchor')">
+                      <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="dob-cal-month-btn" onclick="toggleYearView(event, 'memActiveFromAnchor')">Month Year</button>
+                    <button class="dob-cal-nav" onclick="navigateMonth(event, 1, 'memActiveFromAnchor')">
+                      <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                  </div>
+                  <div class="dob-year-grid" style="display:none"></div>
+                  <div class="dob-cal-body">
+                    <table class="dob-cal-table" role="presentation">
+                      <thead class="dob-cal-thead">
+                        <tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr>
+                      </thead>
+                      <tbody class="cal-grid" role="grid"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="err-msg" id="err_mem_from"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Tenure – Years <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="mem_years" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-clock">Select Years</option>
+                  <option value="1">1 Yr</option>
+                  <option value="2">2 Yrs</option>
+                  <option value="5">5 Yrs</option>
+                  <option value="10">10+ Yrs</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('mem_years')"></i>
+              </div>
+              <div class="err-msg" id="err_mem_years"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Tenure – Months <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="mem_months" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-stopwatch">Select Months</option>
+                  <option value="0">0 Mth</option>
+                  <option value="1">1 Mth</option>
+                  <option value="3">3 Mths</option>
+                  <option value="6">6 Mths</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('mem_months')"></i>
+              </div>
+              <div class="err-msg" id="err_mem_months"></div>
+            </div>
+          </div>
+
+          <div class="row g-3 section-group">
+            <div class="col-12"><h6 class="group-title text-info"><i class="fa-solid fa-note-sticky me-2"></i>Additional Records</h6></div>
+            <div class="col-12">
+              <label class="form-label-hrms">Professional Notes <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box" style="align-items: flex-start; padding-top: 8px;">
+                <i class="fa-solid fa-quote-left field-icon" style="margin-top: 4px;"></i>
+                <textarea class="form-control-hrms" id="mem_notes" placeholder="Describe your roles or benefits" data-validate="required" maxlength="500" style="height: 80px;"></textarea>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('mem_notes')" style="top: 20px;"></i>
+              </div>
+              <div class="err-msg" id="err_mem_notes"></div>
+            </div>
+          </div>
+        </div><!-- /membersDetailsSection -->
+
+      </div>
+    </section>
+
+    <!-- NAVIGATION BUTTONS -->
+    <div class="nav-buttons" id="navButtons">
+      <div class="nav-btn-left">
+        <button class="btn-prev" id="prevBtn" onclick="prevStep()" style="display:none">
+          <i class="fa-solid fa-chevron-left me-2"></i>Previous
+        </button>
+      </div>
+      
+      <div class="step-indicator" id="stepIndicator"></div>
+      
+      <div class="nav-btn-right">
+        <button class="btn-save-next" id="saveNextBtn" onclick="saveNextStep()">
+          Save & Next<i class="fa-solid fa-cloud-arrow-up ms-2"></i>
+        </button>
+        <button class="btn-next" id="nextBtn" onclick="skipNextStep()">
+          Next<i class="fa-solid fa-chevron-right ms-2"></i>
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal" style="display:none">
+  <div class="success-modal">
+    <div class="success-icon-wrap">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+    <h2>Profile Submitted!</h2>
+    <p>Your employee profile has been successfully submitted and saved.</p>
+    <div class="success-id">Employee ID: <strong id="generatedEmpId">—</strong></div>
+    <button class="btn-primary-hrms mt-4" onclick="resetForm()">
+      <i class="fa-solid fa-rotate-left me-2"></i>Start New Profile
+    </button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="../common.js"></script>
+<script>
+  /**
+   * Universal Select-to-Custom-Dropdown Converter
+   * Ported from BankInfo standard for high-end icon-based selections.
+   */
+  window.hrms = window.hrms || {};
+  
+  window.hrms.refreshCustomSelects = function() {
+    const selects = document.querySelectorAll('select.form-control-hrms');
+    
+    selects.forEach(select => {
+      let wrapper = select.closest('.custom-dropdown-wrap');
+      
+      if (!wrapper) {
+        wrapper = document.createElement('div');
+        wrapper.className = 'custom-dropdown-wrap';
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+        
+        const display = document.createElement('div');
+        display.className = 'dropdown-display-visual';
+        wrapper.appendChild(display);
+
+        const menu = document.createElement('div');
+        menu.className = 'dropdown-menu-list';
+        wrapper.appendChild(menu);
+
+        display.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('.custom-dropdown-wrap').forEach(w => {
+            if (w !== wrapper) w.classList.remove('active');
+          });
+          wrapper.classList.toggle('active');
+        });
+      }
+
+      const display = wrapper.querySelector('.dropdown-display-visual');
+      const menu = wrapper.querySelector('.dropdown-menu-list');
+
+      menu.innerHTML = '';
+      Array.from(select.options).forEach((opt, idx) => {
+        const icon = opt.getAttribute('data-icon') || 'fa-solid fa-circle-dot';
+        const item = document.createElement('div');
+        item.className = 'dropdown-item-visual';
+        if (idx === select.selectedIndex) item.classList.add('selected');
+        item.innerHTML = `<i class="${icon}"></i> <span>${opt.text}</span>`;
+        
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          select.selectedIndex = idx;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          select.dispatchEvent(new Event('input', { bubbles: true }));
+          syncDisplay();
+          wrapper.classList.remove('active');
+        });
+        menu.appendChild(item);
+      });
+
+      function syncDisplay() {
+        const opt = select.options[select.selectedIndex];
+        if (opt) {
+          const icon = opt.getAttribute('data-icon');
+          const iconHtml = (icon) 
+            ? `<i class="${icon}" style="margin-right:8px; font-size:0.85rem"></i>` 
+            : '';
+          
+          display.innerHTML = `${iconHtml}<span>${opt.text}</span> <i class="fa-solid fa-chevron-down chevron-custom"></i>`;
+          
+          if (select.value) wrapper.closest('.input-hrms-wrapper').classList.add('has-data');
+          else wrapper.closest('.input-hrms-wrapper').classList.remove('has-data');
+        }
+        
+        Array.from(menu.children).forEach((child, i) => {
+          child.classList.toggle('selected', i === select.selectedIndex);
+        });
+      }
+
+      select.onchange = syncDisplay;
+      syncDisplay();
+    });
+  };
+
+  /**
+   * Field Clearing Engine
+   */
+  window.hrms.clearField = function(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    if (el.tagName === 'SELECT') {
+      el.selectedIndex = 0;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    } else {
+      el.value = '';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    // Refresh custom dropdown if applicable
+    if (typeof hrms.refreshCustomSelects === 'function') {
+      hrms.refreshCustomSelects();
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', hrms.refreshCustomSelects);
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.custom-dropdown-wrap').forEach(w => w.classList.remove('active'));
+  });
+</script>
+<script src="js/Membership.js"></script>
+</body>
+</html>

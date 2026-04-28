@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HRMS – Employee Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" />
+  <link rel="stylesheet" href="../common.css" />
+  <link rel="stylesheet" href="css/BankInfo.css" />
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<nav class="hrms-navbar">
+  <div class="navbar-brand-wrap">
+    <div class="brand-logo">
+      <i class="fa-solid fa-building-columns"></i>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">HRMS</span>
+      <span class="brand-sub">Employee Portal</span>
+    </div>
+  </div>
+  
+  <div class="navbar-actions">
+    <button class="btn-icon" id="saveBtn" title="Save Progress"><i class="fa-regular fa-floppy-disk"></i></button>
+    <button class="btn-icon" id="themeToggle" title="Toggle Theme"><i class="fa-regular fa-sun"></i></button>
+    <div class="avatar-wrap">
+      <img id="navAvatar" class="nav-avatar" alt="Avatar" style="display:none"/>
+      <div class="avatar-placeholder" id="navAvatarPlaceholder"><i class="fa-solid fa-user"></i></div>
+    </div>
+  </div>
+</nav>
+
+<!-- LAYOUT WRAPPER -->
+<div class="hrms-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="hrms-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span>Employee Wizard</span>
+      <button class="sidebar-toggle-btn" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <!-- Steps injected by JS -->
+    </nav>
+    <div class="sidebar-footer">
+      <div class="completion-ring" id="completionRing">
+        <svg viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="28" class="ring-bg"/>
+          <circle cx="32" cy="32" r="28" class="ring-fill" id="ringFill" stroke-dasharray="0 176"/>
+        </svg>
+        <span id="completionPct">0%</span>
+      </div>
+      <div class="completion-label">Completion</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="hrms-main" id="mainContent">
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <section class="step-section active" data-step="17">
+      <div class="step-header">
+        <div class="step-icon-wrap gradient-green"><i class="fa-solid fa-building-columns"></i></div>
+        <div>
+          <h1 class="step-title">Bank Information</h1>
+          <p class="step-subtitle">Salary account and banking details</p>
+        </div>
+        <button class="btn-edit-mode ms-auto" id="editModeBtn" onclick="enableEditMode()" style="display:none">
+          <i class="fa-solid fa-pen-to-square me-2"></i>Edit
+        </button>
+      </div>
+
+      <div class="timer-card">
+        <div class="tm-header">
+          <span class="tm-label" id="tm-label">Filling info...</span>
+          <span class="tm-pct" id="tm-pct">0%</span>
+        </div>
+        <div class="tm-track">
+          <div class="tm-fill" id="tm-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="card-section">
+        <h5 class="section-heading">
+          <span><i class="fa-solid fa-money-check-dollar"></i> BankInfo Details</span>
+          <span class="text-danger small fw-medium ms-auto" style="text-transform: none; letter-spacing: normal;">* mandatory fields</span>
+        </h5>
+
+        <!-- Section 1: Account Details -->
+        <div class="row g-3 mb-3 section-group">
+          <div class="col-12"><h6 class="group-title text-primary"><i class="fa-solid fa-id-card me-2"></i>Account Identification</h6></div>
+          
+          <div class="col-md-4">
+            <label class="form-label-hrms">Account Number <span class="req">*</span></label>
+            <div class="input-hrms-wrapper premium-box">
+              <i class="fa-solid fa-hashtag field-icon"></i>
+              <input type="text" class="form-control-hrms" id="bank_accNo" placeholder="Enter Acc No" data-validate="required|bank-accno" maxlength="18" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '')" />
+              <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('bank_accNo')"></i>
+            </div>
+            <div class="err-msg" id="err_bank_accNo"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label-hrms">Confirm Account Number <span class="req">*</span></label>
+            <div class="input-hrms-wrapper premium-box">
+              <i class="fa-solid fa-check-double field-icon"></i>
+              <input type="text" class="form-control-hrms" id="bank_accNoConfirm" placeholder="Confirm Acc No" data-validate="required|bank-accno" maxlength="18" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '')" />
+              <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('bank_accNoConfirm')"></i>
+            </div>
+            <div class="err-msg" id="err_bank_accNoConfirm"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label-hrms">IFSC Code <span class="req">*</span></label>
+            <div class="input-hrms-wrapper premium-box">
+              <i class="fa-solid fa-barcode field-icon"></i>
+              <input type="text" class="form-control-hrms" id="bank_ifsc" placeholder="e.g. SBIN0001234" data-validate="required|ifsc" maxlength="11" style="text-transform:uppercase" />
+              <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('bank_ifsc')"></i>
+            </div>
+            <div class="err-msg" id="err_bank_ifsc"></div>
+          </div>
+        </div>
+
+        <!-- Section 2: Bank & Branch Details -->
+        <div class="row g-3 mb-3 section-group">
+          <div class="col-12"><h6 class="group-title text-success"><i class="fa-solid fa-building me-2"></i>Bank & Branch Information</h6></div>
+          
+          <div class="col-md-6">
+            <label class="form-label-hrms">Bank Name <span class="req">*</span></label>
+            <div class="input-hrms-wrapper premium-box">
+              <i class="fa-solid fa-university field-icon"></i>
+              <input type="text" class="form-control-hrms" id="bank_name" placeholder="Enter Bank Name" data-validate="required|bank-name" />
+              <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('bank_name')"></i>
+            </div>
+            <div class="err-msg" id="err_bank_name"></div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label-hrms">Branch Name</label>
+            <div class="input-hrms-wrapper premium-box">
+              <i class="fa-solid fa-location-dot field-icon"></i>
+              <input type="text" class="form-control-hrms" id="bank_branch" placeholder="Enter Branch Name" />
+              <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('bank_branch')"></i>
+            </div>
+            <div class="err-msg" id="err_bank_branch"></div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label-hrms">Account Type <span class="req">*</span></label>
+            <div class="input-hrms-wrapper premium-box">
+              <select class="form-control-hrms" id="bank_type" data-validate="required">
+                <option value="" data-icon="fa-solid fa-list-ul">Choose Type</option>
+                <option value="Savings" data-icon="fa-solid fa-piggy-bank">Savings</option>
+                <option value="Current" data-icon="fa-solid fa-money-bill-transfer">Current</option>
+                <option value="Salary" data-icon="fa-solid fa-coins">Salary</option>
+              </select>
+              <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('bank_type')"></i>
+            </div>
+            <div class="err-msg" id="err_bank_type"></div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label-hrms">Account Holder Name <span class="req">*</span></label>
+            <div class="input-hrms-wrapper premium-box">
+              <i class="fa-solid fa-user-tie field-icon"></i>
+              <input type="text" class="form-control-hrms" id="bank_holderName" placeholder="Name as per records" data-validate="required|bank-name" />
+              <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('bank_holderName')"></i>
+            </div>
+            <div class="err-msg" id="err_bank_holderName"></div>
+          </div>
+        </div>
+
+        <!-- Section 3: Effective & Payment Details -->
+        <div class="row g-3 section-group">
+          <div class="col-12"><h6 class="group-title text-warning"><i class="fa-solid fa-calendar-check me-2"></i>Payment & Schedule</h6></div>
+          
+          <div class="col-md-4">
+            <label class="form-label-hrms">Effective Date (Month) <span class="req">*</span></label>
+            <div class="input-hrms-wrapper premium-box">
+              <select class="form-control-hrms" id="effective_month" data-validate="required">
+                <option value="" data-icon="fa-solid fa-calendar">Choose Month</option>
+                <option value="January" data-icon="fa-solid fa-calendar-day">January</option>
+                <option value="February" data-icon="fa-solid fa-calendar-day">February</option>
+                <option value="March" data-icon="fa-solid fa-calendar-day">March</option>
+                <option value="April" data-icon="fa-solid fa-calendar-day">April</option>
+                <option value="May" data-icon="fa-solid fa-calendar-day">May</option>
+                <option value="June" data-icon="fa-solid fa-calendar-day">June</option>
+                <option value="July" data-icon="fa-solid fa-calendar-day">July</option>
+                <option value="August" data-icon="fa-solid fa-calendar-day">August</option>
+                <option value="September" data-icon="fa-solid fa-calendar-day">September</option>
+                <option value="October" data-icon="fa-solid fa-calendar-day">October</option>
+                <option value="November" data-icon="fa-solid fa-calendar-day">November</option>
+                <option value="December" data-icon="fa-solid fa-calendar-day">December</option>
+              </select>
+              <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('effective_month')"></i>
+            </div>
+            <div class="err-msg" id="err_effective_month"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label-hrms">Effective Date (Year) <span class="req">*</span></label>
+            <div class="input-hrms-wrapper premium-box">
+              <select class="form-control-hrms" id="effective_year" data-validate="required">
+                <option value="" data-icon="fa-solid fa-calendar-check">Choose Year</option>
+                <!-- Populated by JS -->
+              </select>
+              <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('effective_year')"></i>
+            </div>
+            <div class="err-msg" id="err_effective_year"></div>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label-hrms">Payment Mode <span class="req">*</span></label>
+            <div class="input-hrms-wrapper premium-box">
+              <select class="form-control-hrms" id="payment_mode" data-validate="required">
+                <option value="" data-icon="fa-solid fa-credit-card">Choose Payment Mode</option>
+                <option value="Bank Transfer" data-icon="fa-solid fa-building-columns">Bank Transfer</option>
+                <option value="Cash" data-icon="fa-solid fa-money-bill-1">Cash</option>
+                <option value="Cheque" data-icon="fa-solid fa-money-check">Cheque</option>
+                <option value="UPI" data-icon="fa-solid fa-mobile-screen-button">UPI</option>
+              </select>
+              <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('payment_mode')"></i>
+            </div>
+            <div class="err-msg" id="err_payment_mode"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- NAVIGATION BUTTONS -->
+    <div class="nav-buttons" id="navButtons">
+      <div class="nav-btn-left">
+        <button class="btn-prev" id="prevBtn" onclick="prevStep()" style="display:none">
+          <i class="fa-solid fa-chevron-left me-2"></i>Previous
+        </button>
+      </div>
+      
+      <div class="step-indicator" id="stepIndicator"></div>
+      
+      <div class="nav-btn-right">
+        <button class="btn-save-next" id="saveNextBtn" onclick="saveNextStep()">
+          Save & Next<i class="fa-solid fa-cloud-arrow-up ms-2"></i>
+        </button>
+        <button class="btn-next" id="nextBtn" onclick="skipNextStep()">
+          Next<i class="fa-solid fa-chevron-right ms-2"></i>
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal" style="display:none">
+  <div class="success-modal">
+    <div class="success-icon-wrap">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+    <h2>Profile Submitted!</h2>
+    <p>Your employee profile has been successfully submitted and saved.</p>
+    <div class="success-id">Employee ID: <strong id="generatedEmpId">—</strong></div>
+    <button class="btn-primary-hrms mt-4" onclick="resetForm()">
+      <i class="fa-solid fa-rotate-left me-2"></i>Start New Profile
+    </button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="../common.js"></script>
+<script>
+  /**
+   * Universal Select-to-Custom-Dropdown Converter
+   * Kept native <select> in HTML but visually transformed for high-end design.
+   */
+  window.hrms = window.hrms || {};
+  
+  window.hrms.refreshCustomSelects = function() {
+    const selects = document.querySelectorAll('select.form-control-hrms');
+    
+    selects.forEach(select => {
+      let wrapper = select.closest('.custom-dropdown-wrap');
+      
+      // 1. Initial Creation if not exists
+      if (!wrapper) {
+        wrapper = document.createElement('div');
+        wrapper.className = 'custom-dropdown-wrap';
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+        
+        const display = document.createElement('div');
+        display.className = 'dropdown-display-visual';
+        wrapper.appendChild(display);
+
+        const menu = document.createElement('div');
+        menu.className = 'dropdown-menu-list';
+        wrapper.appendChild(menu);
+
+        display.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('.custom-dropdown-wrap').forEach(w => {
+            if (w !== wrapper) w.classList.remove('active');
+          });
+          wrapper.classList.toggle('active');
+        });
+      }
+
+      const display = wrapper.querySelector('.dropdown-display-visual');
+      const menu = wrapper.querySelector('.dropdown-menu-list');
+
+      // 2. Re-populate menu from current options (handles dynamic population like Years)
+      menu.innerHTML = '';
+      Array.from(select.options).forEach((opt, idx) => {
+        const icon = opt.getAttribute('data-icon') || 'fa-solid fa-circle-dot';
+        const item = document.createElement('div');
+        item.className = 'dropdown-item-visual';
+        if (idx === select.selectedIndex) item.classList.add('selected');
+        item.innerHTML = `<i class="${icon}"></i> <span>${opt.text}</span>`;
+        
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          select.selectedIndex = idx;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          select.dispatchEvent(new Event('input', { bubbles: true }));
+          
+          syncDisplay();
+          wrapper.classList.remove('active');
+        });
+        menu.appendChild(item);
+      });
+
+      // 3. Sync Display function
+      function syncDisplay() {
+        const opt = select.options[select.selectedIndex];
+        if (opt) {
+          const icon = opt.getAttribute('data-icon') || '';
+          display.innerHTML = `<i class="${icon}" style="margin-right:8px; font-size:0.85rem"></i> <span>${opt.text}</span> <i class="fa-solid fa-chevron-down chevron-custom"></i>`;
+          
+          if (select.value) wrapper.closest('.input-hrms-wrapper').classList.add('has-data');
+          else wrapper.closest('.input-hrms-wrapper').classList.remove('has-data');
+        }
+        
+        Array.from(menu.children).forEach((child, i) => {
+          child.classList.toggle('selected', i === select.selectedIndex);
+        });
+      }
+
+      select.onchange = syncDisplay;
+      syncDisplay();
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', hrms.refreshCustomSelects);
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.custom-dropdown-wrap').forEach(w => w.classList.remove('active'));
+  });
+</script>
+<script src="js/BankInfo.js"></script>
+</body>
+</html>

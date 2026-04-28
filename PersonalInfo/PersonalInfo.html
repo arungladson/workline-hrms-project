@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HRMS – Employee Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" />
+  <link rel="stylesheet" href="../common.css" />
+  <link rel="stylesheet" href="css/PersonalInfo.css" />
+</head>
+
+<body>
+
+  <!-- TOP NAVBAR -->
+  <nav class="hrms-navbar">
+    <div class="navbar-brand-wrap">
+      <div class="brand-logo">
+        <i class="fa-solid fa-building-columns"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">HRMS</span>
+        <span class="brand-sub">Employee Portal</span>
+      </div>
+    </div>
+
+    <div class="navbar-actions">
+      <button class="btn-icon" id="saveBtn" title="Save Progress"><i class="fa-regular fa-floppy-disk"></i></button>
+      <button class="btn-icon" id="themeToggle" title="Toggle Theme"><i class="fa-regular fa-sun"></i></button>
+      <div class="avatar-wrap">
+        <img id="navAvatar" class="nav-avatar" alt="Avatar" style="display:none" />
+        <div class="avatar-placeholder" id="navAvatarPlaceholder"><i class="fa-solid fa-user"></i></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- LAYOUT WRAPPER -->
+  <div class="hrms-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="hrms-sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span>Employee Wizard</span>
+        <button class="sidebar-toggle-btn" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <!-- Steps injected by JS -->
+      </nav>
+      <div class="sidebar-footer">
+        <div class="completion-ring" id="completionRing">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="28" class="ring-bg" />
+            <circle cx="32" cy="32" r="28" class="ring-fill" id="ringFill" stroke-dasharray="0 176" />
+          </svg>
+          <span id="completionPct">0%</span>
+        </div>
+        <div class="completion-label">Completion</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="hrms-main" id="mainContent">
+
+      <!-- TOAST CONTAINER -->
+      <div class="toast-container" id="toastContainer"></div>
+
+      <section class="step-section active" data-step="1">
+        <div class="step-header">
+          <div class="step-icon-wrap gradient-purple"><i class="fa-solid fa-user"></i></div>
+          <div>
+            <h1 class="step-title">Personal Information</h1>
+            <p class="step-subtitle">Basic personal details and demographics</p>
+          </div>
+          <button class="btn-edit-mode ms-auto" id="editModeBtn" onclick="enableEditMode()" style="display:none">
+            <i class="fa-solid fa-pen-to-square me-2"></i>Edit
+          </button>
+        </div>
+
+        <div class="timer-card">
+          <div class="tm-header">
+            <span class="tm-label" id="tm-label">Filling info...</span>
+            <span class="tm-pct" id="tm-pct">0%</span>
+          </div>
+          <div class="tm-track">
+            <div class="tm-fill" id="tm-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="card-section">
+          <h5 class="section-heading">
+            <span><i class="fa-solid fa-id-card-clip"></i> Personal Records</span>
+            <span class="text-danger small fw-medium ms-auto" style="text-transform: none; letter-spacing: normal;">* mandatory fields</span>
+          </h5>
+
+          <!-- Section 1: Identity Details -->
+          <div class="row g-3 mb-4 section-group">
+            <div class="col-12">
+              <h6 class="group-title text-primary"><i class="fa-solid fa-user-check me-2"></i>Identity Details</h6>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Title <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="pi_title" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-list-ul">Select Title</option>
+                  <option value="Mr." data-icon="fa-solid fa-person">Mr.</option>
+                  <option value="Mrs." data-icon="fa-solid fa-person-dress">Mrs.</option>
+                  <option value="Ms." data-icon="fa-solid fa-person-dress">Ms.</option>
+                  <option value="Dr." data-icon="fa-solid fa-user-doctor">Dr.</option>
+                  <option value="Prof." data-icon="fa-solid fa-user-graduate">Prof.</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_title')"></i>
+              </div>
+              <div class="err-msg" id="err_pi_title"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">First Name <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-signature field-icon"></i>
+                <input type="text" class="form-control-hrms" id="pi_firstName" placeholder="First Name"
+                  data-validate="required|alpha" maxlength="50" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_firstName')"></i>
+              </div>
+              <div class="err-msg" id="err_pi_firstName"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Middle Name</label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-signature field-icon"></i>
+                <input type="text" class="form-control-hrms" id="pi_middleName" placeholder="Middle Name"
+                  maxlength="50" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_middleName')"></i>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Last Name <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-signature field-icon"></i>
+                <input type="text" class="form-control-hrms" id="pi_lastName" placeholder="Last Name"
+                  data-validate="required|alpha" maxlength="50" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_lastName')"></i>
+              </div>
+              <div class="err-msg" id="err_pi_lastName"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Date of Birth <span class="req">*</span></label>
+              <div class="dob-picker-anchor" id="dobPickerAnchor">
+                <div class="input-hrms-wrapper premium-box dob-trigger" id="dobTriggerBox" onclick="toggleDobCalendar(event)">
+                  <i class="fa-solid fa-calendar-days field-icon"></i>
+                  <span class="form-control-hrms dob-display" id="pi_dob_display">Select date</span>
+                  <svg viewBox="0 0 24 24" width="24px" height="24px" fill="currentColor" focusable="false" class="dob-chevron mat-datepicker-toggle-default-icon ng-star-inserted" id="dobChevron"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"></path></svg>
+                  <i class="fa-solid fa-circle-xmark clear-icon" id="dobClearIcon" onclick="clearDobDate(event)"></i>
+                </div>
+                <!-- Hidden value holder for save/validation -->
+                <input type="hidden" id="pi_dob" data-validate="required" value="" />
+                <!-- Calendar Popup -->
+                <div class="dob-calendar-popup" id="dobCalendarPopup">
+                  <div class="dob-cal-header">
+                    <button class="dob-cal-nav" id="dobPrevMonth" onclick="dobNavigate(event,-1)" title="Previous Month">
+                      <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="dob-cal-month-btn" id="dobMonthYearLabel" onclick="toggleDobYearView(event)">March 2026</button>
+                    <button class="dob-cal-nav" id="dobNextMonth" onclick="dobNavigate(event,1)" title="Next Month">
+                      <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                  </div>
+                  <!-- Year/Month quick picker (hidden by default) -->
+                  <div class="dob-year-grid" id="dobYearGrid" style="display:none"></div>
+                  <!-- Day grid -->
+                  <div class="dob-cal-body" id="dobCalBody">
+                    <table class="dob-cal-table" role="presentation">
+                      <thead class="dob-cal-thead">
+                        <tr>
+                          <th scope="col" aria-label="Sunday">S</th>
+                          <th scope="col" aria-label="Monday">M</th>
+                          <th scope="col" aria-label="Tuesday">T</th>
+                          <th scope="col" aria-label="Wednesday">W</th>
+                          <th scope="col" aria-label="Thursday">T</th>
+                          <th scope="col" aria-label="Friday">F</th>
+                          <th scope="col" aria-label="Saturday">S</th>
+                        </tr>
+                      </thead>
+                      <tbody id="dobCalGrid" role="grid"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="err-msg" id="err_pi_dob"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Gender <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="pi_gender" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-venus-mars">Select Gender</option>
+                  <option value="Male" data-icon="fa-solid fa-mars">Male</option>
+                  <option value="Female" data-icon="fa-solid fa-venus">Female</option>
+                  <option value="Other" data-icon="fa-solid fa-transgender">Other</option>
+                  <option value="Prefer not to say" data-icon="fa-solid fa-eye-slash">Prefer not to say</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_gender')"></i>
+              </div>
+              <div class="err-msg" id="err_pi_gender"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Known As</label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-user-tag field-icon"></i>
+                <input type="text" class="form-control-hrms" id="pi_knownAs" placeholder="Nickname / Known As"
+                  maxlength="30" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_knownAs')"></i>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Personal Email <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-envelope field-icon"></i>
+                <input type="email" class="form-control-hrms" id="pi_email" placeholder="email@example.com"
+                  data-validate="required|email" maxlength="100" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_email')"></i>
+              </div>
+              <div class="err-msg" id="err_pi_email"></div>
+            </div>
+          </div>
+
+          <!-- Section 2: Family Background -->
+          <div class="row g-3 mb-4 section-group">
+            <div class="col-12">
+              <h6 class="group-title text-success"><i class="fa-solid fa-people-roof me-2"></i>Family Background</h6>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Father/Husband Type</label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="pi_fatherHusband">
+                  <option value="" data-icon="fa-solid fa-user-group">Select Type</option>
+                  <option value="Father" data-icon="fa-solid fa-user-plus">Father</option>
+                  <option value="Husband" data-icon="fa-solid fa-user-check">Husband</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_fatherHusband')"></i>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Father/Husband Name</label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-user-pen field-icon"></i>
+                <input type="text" class="form-control-hrms" id="pi_fatherName" placeholder="Full Name"
+                  maxlength="100" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_fatherName')"></i>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Mother's Name</label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-person-breastfeeding field-icon"></i>
+                <input type="text" class="form-control-hrms" id="pi_motherName" placeholder="Full Name"
+                  maxlength="100" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_motherName')"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Origin & Demographics -->
+          <div class="row g-3 section-group">
+            <div class="col-12">
+              <h6 class="group-title text-warning"><i class="fa-solid fa-earth-asia me-2"></i>Origin & Demographics</h6>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Country of Birth</label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="pi_countryBirth">
+                  <option value="" data-icon="fa-solid fa-globe">Select Country</option>
+                  <option value="India" data-icon="fa-solid fa-location-dot">India</option>
+                  <option value="USA" data-icon="fa-solid fa-location-dot">USA</option>
+                  <option value="UK" data-icon="fa-solid fa-location-dot">UK</option>
+                  <option value="Canada" data-icon="fa-solid fa-location-dot">Canada</option>
+                  <option value="Other" data-icon="fa-solid fa-earth-americas">Other</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_countryBirth')"></i>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Domicile State</label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-map-location-dot field-icon"></i>
+                <input type="text" class="form-control-hrms" id="pi_domicileState" placeholder="State Name"
+                  maxlength="50" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_domicileState')"></i>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Place of Birth</label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-city field-icon"></i>
+                <input type="text" class="form-control-hrms" id="pi_placeOfBirth" placeholder="City / Town"
+                  maxlength="50" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_placeOfBirth')"></i>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Nationality <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-flag field-icon"></i>
+                <input type="text" class="form-control-hrms" id="pi_nationality" placeholder="e.g. Indian"
+                  data-validate="required" maxlength="50" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_nationality')"></i>
+              </div>
+              <div class="err-msg" id="err_pi_nationality"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Nationality Others</label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-earth-americas field-icon"></i>
+                <input type="text" class="form-control-hrms" id="nationality-others" placeholder="Enter Nationality Others"
+                  maxlength="15" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('nationality-others')"></i>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Mother Tongue <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="mother-tongue" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-language">Choose Mother Tongue</option>
+                  <option value="English" data-icon="fa-solid fa-comment-dots">English</option>
+                  <option value="Malayalam" data-icon="fa-solid fa-comment-dots">Malayalam</option>
+                  <option value="Tamil" data-icon="fa-solid fa-comment-dots">Tamil</option>
+                  <option value="Bengali" data-icon="fa-solid fa-comment-dots">Bengali</option>
+                  <option value="Other" data-icon="fa-solid fa-comments">Other</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('mother-tongue')"></i>
+              </div>
+              <div class="err-msg" id="err_mother-tongue"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Mother Tongue Others</label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-language field-icon"></i>
+                <input type="text" class="form-control-hrms" id="mother-tongue-others" placeholder="Mother Tongue Others"
+                  maxlength="10" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('mother-tongue-others')"></i>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Highest Qualification <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="pi_qualification" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-graduation-cap">Select Qualification</option>
+                  <option value="High School" data-icon="fa-solid fa-school">High School</option>
+                  <option value="Bachelor's" data-icon="fa-solid fa-user-graduate">Bachelor's</option>
+                  <option value="Master's" data-icon="fa-solid fa-user-graduate">Master's</option>
+                  <option value="PhD" data-icon="fa-solid fa-award">PhD</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('pi_qualification')"></i>
+              </div>
+              <div class="err-msg" id="err_pi_qualification"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label-hrms">Specially Abled <span class="req">*</span></label>
+              <div class="toggle-group mt-1">
+                <button type="button" class="toggle-btn" id="btn_sa_no" data-target="pi_speciallyAbled" data-val="No" onclick="toggleSpeciallyAbled('No')">No</button>
+                <button type="button" class="toggle-btn" id="btn_sa_yes" data-target="pi_speciallyAbled" data-val="Yes" onclick="toggleSpeciallyAbled('Yes')">Yes</button>
+              </div>
+              <input type="hidden" id="pi_speciallyAbled" value="No" data-validate="required" />
+              <div class="err-msg" id="err_pi_speciallyAbled"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- NAVIGATION BUTTONS -->
+      <div class="nav-buttons" id="navButtons">
+        <div class="nav-btn-left">
+          <button class="btn-prev" id="prevBtn" onclick="prevStep()" style="display:none">
+            <i class="fa-solid fa-chevron-left me-2"></i>Previous
+          </button>
+        </div>
+        
+        <div class="step-indicator" id="stepIndicator"></div>
+        
+        <div class="nav-btn-right">
+          <button class="btn-save-next" id="saveNextBtn" onclick="saveNextStep()">
+            Save & Next<i class="fa-solid fa-cloud-arrow-up ms-2"></i>
+          </button>
+          <button class="btn-next" id="nextBtn" onclick="skipNextStep()">
+            Next<i class="fa-solid fa-chevron-right ms-2"></i>
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div class="modal-overlay" id="successModal" style="display:none">
+    <div class="success-modal">
+      <div class="success-icon-wrap">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h2>Profile Submitted!</h2>
+      <p>Your employee profile has been successfully submitted and saved.</p>
+      <div class="success-id">Employee ID: <strong id="generatedEmpId">—</strong></div>
+      <button class="btn-primary-hrms mt-4" onclick="resetForm()">
+        <i class="fa-solid fa-rotate-left me-2"></i>Start New Profile
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  <script src="../common.js"></script>
+  <script>
+    /**
+     * Universal Select-to-Custom-Dropdown Converter
+     * Ported from BankInfo standard for high-end icon-based selections.
+     */
+    window.hrms = window.hrms || {};
+
+    window.hrms.refreshCustomSelects = function () {
+      const selects = document.querySelectorAll('select.form-control-hrms');
+
+      selects.forEach(select => {
+        let wrapper = select.closest('.custom-dropdown-wrap');
+
+        if (!wrapper) {
+          wrapper = document.createElement('div');
+          wrapper.className = 'custom-dropdown-wrap';
+          select.parentNode.insertBefore(wrapper, select);
+          wrapper.appendChild(select);
+
+          const display = document.createElement('div');
+          display.className = 'dropdown-display-visual';
+          wrapper.appendChild(display);
+
+          const menu = document.createElement('div');
+          menu.className = 'dropdown-menu-list';
+          wrapper.appendChild(menu);
+
+          display.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.querySelectorAll('.custom-dropdown-wrap').forEach(w => {
+              if (w !== wrapper) w.classList.remove('active');
+            });
+            wrapper.classList.toggle('active');
+          });
+        }
+
+        const display = wrapper.querySelector('.dropdown-display-visual');
+        const menu = wrapper.querySelector('.dropdown-menu-list');
+
+        menu.innerHTML = '';
+        Array.from(select.options).forEach((opt, idx) => {
+          const icon = opt.getAttribute('data-icon') || 'fa-solid fa-circle-dot';
+          const item = document.createElement('div');
+          item.className = 'dropdown-item-visual';
+          if (idx === select.selectedIndex) item.classList.add('selected');
+          item.innerHTML = `<i class="${icon}"></i> <span>${opt.text}</span>`;
+
+          item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            select.selectedIndex = idx;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            select.dispatchEvent(new Event('input', { bubbles: true }));
+            syncDisplay();
+            wrapper.classList.remove('active');
+          });
+          menu.appendChild(item);
+        });
+
+        // External change listeners (e.g. for hrms.clearField)
+        select.addEventListener('change', syncDisplay);
+        select.addEventListener('input', syncDisplay);
+
+        function syncDisplay() {
+          const opt = select.options[select.selectedIndex];
+          if (opt) {
+            const icon = opt.getAttribute('data-icon') || '';
+            const text = opt.value ? opt.text : (select.getAttribute('placeholder') || opt.text);
+            display.innerHTML = `<i class="${icon}" style="margin-right:8px; font-size:0.85rem"></i> <span>${text}</span> <i class="fa-solid fa-chevron-down chevron-custom"></i>`;
+
+            const wrapperParent = wrapper.closest('.input-hrms-wrapper');
+            if (wrapperParent) {
+              if (select.value) wrapperParent.classList.add('has-data');
+              else wrapperParent.classList.remove('has-data');
+            }
+          }
+
+          Array.from(menu.children).forEach((child, i) => {
+            child.classList.toggle('selected', i === select.selectedIndex);
+          });
+        }
+
+        // Initial sync
+        syncDisplay();
+      });
+    };
+
+    /**
+     * Field Clearing Engine
+     */
+    window.hrms.clearField = function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+
+      if (el.tagName === 'SELECT') {
+        el.selectedIndex = 0;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      } else {
+        el.value = '';
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      if (typeof hrms.refreshCustomSelects === 'function') {
+        hrms.refreshCustomSelects();
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', hrms.refreshCustomSelects);
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.custom-dropdown-wrap').forEach(w => w.classList.remove('active'));
+    });
+  </script>
+  <script src="js/PersonalInfo.js"></script>
+</body>
+
+</html>

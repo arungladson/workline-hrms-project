@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HRMS – Employee Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" />
+  <link rel="stylesheet" href="../common.css" />
+  <link rel="stylesheet" href="css/PreviousEmployment.css" />
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<nav class="hrms-navbar">
+  <div class="navbar-brand-wrap">
+    <div class="brand-logo">
+      <i class="fa-solid fa-building-columns"></i>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">HRMS</span>
+      <span class="brand-sub">Employee Portal</span>
+    </div>
+  </div>
+  
+  <div class="navbar-actions">
+    <button class="btn-icon" id="saveBtn" title="Save Progress"><i class="fa-regular fa-floppy-disk"></i></button>
+    <button class="btn-icon" id="themeToggle" title="Toggle Theme"><i class="fa-regular fa-sun"></i></button>
+    <div class="avatar-wrap">
+      <img id="navAvatar" class="nav-avatar" alt="Avatar" style="display:none"/>
+      <div class="avatar-placeholder" id="navAvatarPlaceholder"><i class="fa-solid fa-user"></i></div>
+    </div>
+  </div>
+</nav>
+
+<!-- LAYOUT WRAPPER -->
+<div class="hrms-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="hrms-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span>Employee Wizard</span>
+      <button class="sidebar-toggle-btn" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <!-- Steps injected by JS -->
+    </nav>
+    <div class="sidebar-footer">
+      <div class="completion-ring" id="completionRing">
+        <svg viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="28" class="ring-bg"/>
+          <circle cx="32" cy="32" r="28" class="ring-fill" id="ringFill" stroke-dasharray="0 176"/>
+        </svg>
+        <span id="completionPct">0%</span>
+      </div>
+      <div class="completion-label">Completion</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="hrms-main" id="mainContent">
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+<section class="step-section active" data-step="19">
+      <div class="step-header d-flex align-items-center">
+        <div class="step-icon-wrap gradient-cyan"><i class="fa-solid fa-briefcase"></i></div>
+        <div>
+          <h1 class="step-title">Previous Employment</h1>
+          <p class="step-subtitle">Work history and experience</p>
+        </div>
+        <button class="btn-edit-mode ms-auto" id="editModeBtn" onclick="enableEditMode()" style="display:none">
+          <i class="fa-solid fa-pen-to-square me-2"></i>Edit
+        </button>
+      </div>
+    <div class="timer-card">
+      <div class="tm-header">
+        <span class="tm-label" id="tm-label">Filling info...</span>
+        <span class="tm-pct" id="tm-pct">0%</span>
+      </div>
+      <div class="tm-track">
+        <div class="tm-fill" id="tm-fill" style="width: 0%;"></div>
+      </div>
+      
+    </div>
+      <div class="card-section">
+        <h5 class="section-heading">
+          <span><i class="fa-solid fa-briefcase"></i> Previous Employment Details</span>
+          <span class="text-danger small fw-medium ms-auto" id="mandatoryHint" style="text-transform: none; letter-spacing: normal;">* mandatory fields</span>
+        </h5>
+        
+        <!-- Toggle Applicable -->
+        <div class="row g-3">
+          <div class="col-md-12">
+            <label class="form-label-hrms">Work Experience <span class="req">*</span></label>
+            <div class="toggle-group">
+              <button type="button" class="toggle-btn active" data-target="work_exp_applicable" data-val="Yes">Yes</button>
+              <button type="button" class="toggle-btn" data-target="work_exp_applicable" data-val="No">No</button>
+            </div>
+            <input type="hidden" id="work_exp_applicable" value="Yes" data-validate="required" />
+            <div class="err-msg" id="err_work_exp_applicable"></div>
+          </div>
+        </div>
+
+        <div id="employmentDetailSection" class="mt-4">
+          
+          <!-- Section 1: Period & Organization -->
+          <div class="row g-3 mb-4 section-group">
+            <div class="col-12"><h6 class="group-title text-primary"><i class="fa-solid fa-clock-rotate-left me-2"></i>Tenure & Organization</h6></div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">From <span class="req">*</span></label>
+              <div class="dob-picker-anchor" id="peFromAnchor">
+                <div class="input-hrms-wrapper premium-box dob-trigger" id="peFromTrigger" onclick="toggleCalendar(event, 'peFromAnchor')">
+                  <i class="fa-solid fa-calendar-days field-icon"></i>
+                  <span class="form-control-hrms dob-display" id="emp_from_display">Select date</span>
+                  <svg viewBox="0 0 24 24" width="24px" height="24px" fill="currentColor" focusable="false" class="dob-chevron mat-datepicker-toggle-default-icon ng-star-inserted" id="peFromChevron"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"></path></svg>
+                  <i class="fa-solid fa-circle-xmark clear-icon" id="emp_from_clear" onclick="clearSelectedDate(event, 'emp_from')"></i>
+                </div>
+                <input type="hidden" id="emp_from" data-validate="required" value="" />
+                
+                <!-- Calendar Popup -->
+                <div class="dob-calendar-popup">
+                  <div class="dob-cal-header">
+                    <button class="dob-cal-nav" onclick="navigateMonth(event, -1, 'peFromAnchor')">
+                      <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="dob-cal-month-btn" onclick="toggleYearView(event, 'peFromAnchor')">Month Year</button>
+                    <button class="dob-cal-nav" onclick="navigateMonth(event, 1, 'peFromAnchor')">
+                      <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                  </div>
+                  <div class="dob-year-grid" style="display:none"></div>
+                  <div class="dob-cal-body">
+                    <table class="dob-cal-table" role="presentation">
+                      <thead class="dob-cal-thead">
+                        <tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr>
+                      </thead>
+                      <tbody class="cal-grid" role="grid"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="err-msg" id="err_emp_from"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">To <span class="req">*</span></label>
+              <div class="dob-picker-anchor" id="peToAnchor">
+                <div class="input-hrms-wrapper premium-box dob-trigger" id="peToTrigger" onclick="toggleCalendar(event, 'peToAnchor')">
+                  <i class="fa-solid fa-calendar-check field-icon"></i>
+                  <span class="form-control-hrms dob-display" id="emp_to_display">Select date</span>
+                  <svg viewBox="0 0 24 24" width="24px" height="24px" fill="currentColor" focusable="false" class="dob-chevron mat-datepicker-toggle-default-icon ng-star-inserted" id="peToChevron"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"></path></svg>
+                  <i class="fa-solid fa-circle-xmark clear-icon" id="emp_to_clear" onclick="clearSelectedDate(event, 'emp_to')"></i>
+                </div>
+                <input type="hidden" id="emp_to" data-validate="required" value="" />
+                
+                <!-- Calendar Popup -->
+                <div class="dob-calendar-popup">
+                  <div class="dob-cal-header">
+                    <button class="dob-cal-nav" onclick="navigateMonth(event, -1, 'peToAnchor')">
+                      <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="dob-cal-month-btn" onclick="toggleYearView(event, 'peToAnchor')">Month Year</button>
+                    <button class="dob-cal-nav" onclick="navigateMonth(event, 1, 'peToAnchor')">
+                      <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                  </div>
+                  <div class="dob-year-grid" style="display:none"></div>
+                  <div class="dob-cal-body">
+                    <table class="dob-cal-table" role="presentation">
+                      <thead class="dob-cal-thead">
+                        <tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr>
+                      </thead>
+                      <tbody class="cal-grid" role="grid"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="err-msg" id="err_emp_to"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">Name of Organization <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-building field-icon"></i>
+                <select class="form-control-hrms" id="emp_organization" data-validate="required">
+                  <option value="">Choose Name of Organization</option>
+                  <option>Tech Corp</option>
+                  <option>Innovate Inc</option>
+                  <option>Global Systems</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('emp_organization')"></i>
+              </div>
+              <div class="err-msg" id="err_emp_organization"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">Location <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-location-dot field-icon"></i>
+                <input type="text" class="form-control-hrms" id="emp_location" placeholder="Enter Location" data-validate="required|alpha" oninput="this.value = this.value.replace(/[0-9]/g, '')" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('emp_location')"></i>
+              </div>
+              <div class="err-msg" id="err_emp_location"></div>
+            </div>
+          </div>
+
+          <!-- Section 2: Role & Compensation -->
+          <div class="row g-3 mb-4 section-group">
+            <div class="col-12"><h6 class="group-title text-success"><i class="fa-solid fa-id-card-clip me-2"></i>Role & Compensation</h6></div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">Last Designation <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-user-tie field-icon"></i>
+                <input type="text" class="form-control-hrms" id="emp_last_designation" placeholder="Enter Last Designation" data-validate="required|alpha" oninput="this.value = this.value.replace(/[0-9]/g, '')" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('emp_last_designation')"></i>
+              </div>
+              <div class="err-msg" id="err_emp_last_designation"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">Functional Area <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="emp_functional_area" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-layer-group">Choose Functional Area</option>
+                  <option value="Engineering" data-icon="fa-solid fa-microchip">Engineering</option>
+                  <option value="Marketing" data-icon="fa-solid fa-bullhorn">Marketing</option>
+                  <option value="Sales" data-icon="fa-solid fa-handshake">Sales</option>
+                  <option value="Human Resources" data-icon="fa-solid fa-users-gear">Human Resources</option>
+                  <option value="Finance" data-icon="fa-solid fa-file-invoice-dollar">Finance</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('emp_functional_area')"></i>
+              </div>
+              <div class="err-msg" id="err_emp_functional_area"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">Experience Type <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <select class="form-control-hrms" id="emp_experience_type" data-validate="required">
+                  <option value="" data-icon="fa-solid fa-briefcase">Choose Experience Type</option>
+                  <option value="Full Time" data-icon="fa-solid fa-business-time">Full Time</option>
+                  <option value="Contract" data-icon="fa-solid fa-file-contract">Contract</option>
+                  <option value="Internship" data-icon="fa-solid fa-user-graduate">Internship</option>
+                  <option value="Freelance" data-icon="fa-solid fa-laptop-code">Freelance</option>
+                </select>
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('emp_experience_type')"></i>
+              </div>
+              <div class="err-msg" id="err_emp_experience_type"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">Employee code <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-barcode field-icon"></i>
+                <input type="text" class="form-control-hrms" id="emp_code" placeholder="Enter Employee code" data-validate="required" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('emp_code')"></i>
+              </div>
+              <div class="err-msg" id="err_emp_code"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">Last Gross Salary Drawn (Per Annum) <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-money-bill-wave field-icon"></i>
+                <input type="text" class="form-control-hrms" id="emp_salary_annum" placeholder="0.00" data-validate="required" oninput="this.value = this.value.replace(/[^0-9.]/g, '')" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('emp_salary_annum')"></i>
+              </div>
+              <div class="err-msg" id="err_emp_salary_annum"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">Variable Pay <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-coins field-icon"></i>
+                <input type="text" class="form-control-hrms" id="emp_variable_pay" placeholder="0.00" data-validate="required" oninput="this.value = this.value.replace(/[^0-9.]/g, '')" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('emp_variable_pay')"></i>
+              </div>
+              <div class="err-msg" id="err_emp_variable_pay"></div>
+            </div>
+          </div>
+
+          <!-- Section 3: Reporting & Appraisal -->
+          <div class="row g-3 section-group">
+            <div class="col-12"><h6 class="group-title text-warning"><i class="fa-solid fa-people-arrows me-2"></i>Reporting & Appraisal</h6></div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">Reporting Manager Name <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-user-check field-icon"></i>
+                <input type="text" class="form-control-hrms" id="emp_manager_name" placeholder="Enter Reporting Manager Name" data-validate="required|alpha" oninput="this.value = this.value.replace(/[0-9]/g, '')" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('emp_manager_name')"></i>
+              </div>
+              <div class="err-msg" id="err_emp_manager_name"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">Reporting Manager Email id <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-envelope field-icon"></i>
+                <input type="email" class="form-control-hrms" id="emp_manager_email" placeholder="Enter Reporting Manager Email id" data-validate="required|email" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('emp_manager_email')"></i>
+              </div>
+              <div class="err-msg" id="err_emp_manager_email"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">Reporting Manager Mobile Number <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-phone field-icon"></i>
+                <input type="text" class="form-control-hrms" id="emp_manager_mobile" placeholder="Enter Mobile Number" data-validate="required|phone" oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="10" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('emp_manager_mobile')"></i>
+              </div>
+              <div class="err-msg" id="err_emp_manager_mobile"></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-hrms">Prev Appraiser Designation <span class="req">*</span></label>
+              <div class="input-hrms-wrapper premium-box">
+                <i class="fa-solid fa-award field-icon"></i>
+                <input type="text" class="form-control-hrms" id="emp_appraiser_designation" placeholder="Enter Designation" data-validate="required" />
+                <i class="fa-solid fa-circle-xmark clear-icon" onclick="hrms.clearField('emp_appraiser_designation')"></i>
+              </div>
+              <div class="err-msg" id="err_emp_appraiser_designation"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+<!-- NAVIGATION BUTTONS -->
+    <div class="nav-buttons" id="navButtons">
+      <div class="nav-btn-left">
+        <button class="btn-prev" id="prevBtn" onclick="prevStep()" style="display:none">
+          <i class="fa-solid fa-chevron-left me-2"></i>Previous
+        </button>
+      </div>
+
+      <div class="step-indicator" id="stepIndicator"></div>
+
+      <div class="nav-btn-right">
+        <button class="btn-save" id="saveBtnFooter" onclick="saveEmploymentData()">
+          Save<i class="fa-solid fa-floppy-disk ms-2"></i>
+        </button>
+        <button class="btn-next" id="nextBtn" onclick="nextStep()">
+          Next<i class="fa-solid fa-chevron-right ms-2"></i>
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal" style="display:none">
+  <div class="success-modal">
+    <div class="success-icon-wrap">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+    <h2>Profile Submitted!</h2>
+    <p>Your employee profile has been successfully submitted and saved.</p>
+    <div class="success-id">Employee ID: <strong id="generatedEmpId">—</strong></div>
+    <button class="btn-primary-hrms mt-4" onclick="resetForm()">
+      <i class="fa-solid fa-rotate-left me-2"></i>Start New Profile
+    </button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="../common.js"></script>
+<script>
+  /**
+   * Universal Select-to-Custom-Dropdown Converter
+   * Ported from BankInfo standard for high-end icon-based selections.
+   */
+  window.hrms = window.hrms || {};
+  
+  window.hrms.refreshCustomSelects = function() {
+    const selects = document.querySelectorAll('select.form-control-hrms');
+    
+    selects.forEach(select => {
+      let wrapper = select.closest('.custom-dropdown-wrap');
+      
+      if (!wrapper) {
+        wrapper = document.createElement('div');
+        wrapper.className = 'custom-dropdown-wrap';
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+        
+        const display = document.createElement('div');
+        display.className = 'dropdown-display-visual';
+        wrapper.appendChild(display);
+
+        const menu = document.createElement('div');
+        menu.className = 'dropdown-menu-list';
+        wrapper.appendChild(menu);
+
+        display.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('.custom-dropdown-wrap').forEach(w => {
+            if (w !== wrapper) w.classList.remove('active');
+          });
+          wrapper.classList.toggle('active');
+        });
+      }
+
+      const display = wrapper.querySelector('.dropdown-display-visual');
+      const menu = wrapper.querySelector('.dropdown-menu-list');
+
+      menu.innerHTML = '';
+      Array.from(select.options).forEach((opt, idx) => {
+        const icon = opt.getAttribute('data-icon') || 'fa-solid fa-circle-dot';
+        const item = document.createElement('div');
+        item.className = 'dropdown-item-visual';
+        if (idx === select.selectedIndex) item.classList.add('selected');
+        item.innerHTML = `<i class="${icon}"></i> <span>${opt.text}</span>`;
+        
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          select.selectedIndex = idx;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          select.dispatchEvent(new Event('input', { bubbles: true }));
+          syncDisplay();
+          wrapper.classList.remove('active');
+        });
+        menu.appendChild(item);
+      });
+
+      function syncDisplay() {
+        const opt = select.options[select.selectedIndex];
+        if (opt) {
+          const icon = opt.getAttribute('data-icon') || '';
+          display.innerHTML = `<i class="${icon}" style="margin-right:8px; font-size:0.85rem"></i> <span>${opt.text}</span> <i class="fa-solid fa-chevron-down chevron-custom"></i>`;
+          
+          if (select.value) wrapper.closest('.input-hrms-wrapper').classList.add('has-data');
+          else wrapper.closest('.input-hrms-wrapper').classList.remove('has-data');
+        }
+        
+        Array.from(menu.children).forEach((child, i) => {
+          child.classList.toggle('selected', i === select.selectedIndex);
+        });
+      }
+
+      select.onchange = syncDisplay;
+      syncDisplay();
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', hrms.refreshCustomSelects);
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.custom-dropdown-wrap').forEach(w => w.classList.remove('active'));
+  });
+</script>
+<script src="js/PreviousEmployment.js"></script>
+</body>
+</html>
